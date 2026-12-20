@@ -58,17 +58,19 @@
     }
 
     /* 出場時限の斜線描画 */
+    /* スタメン：右上から左下（／） */
     .slash-start-red {
-      background-image: linear-gradient(to top right, transparent 45%, #dc2626 47%, #dc2626 53%, transparent 55%);
-    }
-    .slash-start-black {
-      background-image: linear-gradient(to top right, transparent 45%, #111827 47%, #111827 53%, transparent 55%);
-    }
-    .slash-sub-red {
       background-image: linear-gradient(to bottom right, transparent 45%, #dc2626 47%, #dc2626 53%, transparent 55%);
     }
-    .slash-sub-black {
+    .slash-start-black {
       background-image: linear-gradient(to bottom right, transparent 45%, #111827 47%, #111827 53%, transparent 55%);
+    }
+    /* 途中交代：左上から右下（＼） */
+    .slash-sub-red {
+      background-image: linear-gradient(to top right, transparent 45%, #dc2626 47%, #dc2626 53%, transparent 55%);
+    }
+    .slash-sub-black {
+      background-image: linear-gradient(to top right, transparent 45%, #111827 47%, #111827 53%, transparent 55%);
     }
     .slash-cross-red {
       background-image:
