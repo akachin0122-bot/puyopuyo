@@ -183,31 +183,58 @@
 
     /* 厳格なA4縦1枚印刷用設定 */
     @media print {
-      body {
+      html, body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
+        width: 210mm !important;
+        height: 296mm !important;
+        overflow: hidden !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
       .no-print {
         display: none !important;
       }
-      .scoresheet-wrapper {
-        overflow: visible !important;
+      main {
+        max-width: none !important;
         padding: 0 !important;
+        margin: 0 !important;
+      }
+      #tab-sheet {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .scoresheet-wrapper {
+        overflow: hidden !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       .scoresheet-paper {
         box-shadow: none !important;
         border: none !important;
         width: 210mm !important;
-        height: 297mm !important;
+        height: 296mm !important;
         max-width: 210mm !important;
-        max-height: 297mm !important;
-        padding: 4mm 6mm !important;
+        max-height: 296mm !important;
+        padding: 3mm 5mm !important;
         margin: 0 auto !important;
-        page-break-after: avoid;
-        page-break-inside: avoid;
+        overflow: hidden !important;
+        page-break-after: avoid !important;
+        page-break-before: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .sheet-table th, .sheet-table td {
+        height: 13.5px !important;
+        font-size: 8px !important;
+        line-height: 1.05 !important;
+      }
+      .rs-table th, .rs-table td {
+        height: 13.5px !important;
+        font-size: 8px !important;
+        line-height: 1 !important;
       }
       @page {
         size: A4 portrait;
@@ -657,7 +684,7 @@
           <p class="text-xs text-slate-500">1Q/3Qは赤字、2Q/4Qは黒字で自動描画されます。</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="window.print()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center gap-1.5">
+          <button onclick="printScoresheetWithTitle()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center gap-1.5">
             <span>🖨 印刷 / PDF保存</span>
           </button>
         </div>
@@ -2934,6 +2961,29 @@ function renderScoresheetTab() {
           </div>
         </div>
       `;
+    }
+
+
+    function printScoresheetWithTitle() {
+      const originalTitle = document.title;
+      const rawDate = (state.meta && state.meta.date) ? state.meta.date : new Date().toISOString().split('T')[0];
+      const dateStr = rawDate.replace(/-/g, '');
+      const oppName = (state.opponent && state.opponent.name ? state.opponent.name : '').trim()
+        .replace(/[\\/:*?"<>|\s]+/g, '_');
+      const filename = oppName ? `${dateStr}_${oppName}` : `${dateStr}_葉梨スコア表`;
+
+      document.title = filename;
+
+      const restoreTitle = () => {
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
+      // 念のためタイトル反映を待ってから印刷ダイアログを開く
+      setTimeout(() => {
+        window.print();
+      }, 50);
     }
 
     function renderAll() {
