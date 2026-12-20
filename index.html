@@ -2043,6 +2043,10 @@ const parsed = JSON.parse(rawText);
     }
 
     function toggleCourtPlayerInModal(number) {
+      if (!number) {
+        showToast('背番号が未設定の選手は選択できません', 'error');
+        return;
+      }
       const side = activeLineupModalSide;
       const q = state.currentQuarter;
       const courtArr = state.onCourt[side][q];
@@ -2189,17 +2193,19 @@ function openTimeoutModal(side) {
       const ev = state.events.find(e => e.id === eventId);
       if (!ev) return;
       const team = getTeamBySide(ev.side);
+      const targetKey = isHanashiSide(ev.side) ? 'hanashi' : 'opponent';
       if (newNumber === '?') {
         ev.number = '?';
         ev.playerName = '不明';
       } else {
-        const found = team.players.find(p => p.number === newNumber);
+        const found = team.players.find(p => getEffectiveNumber(p, targetKey) === newNumber);
         ev.number = newNumber;
         ev.playerName = found ? found.name : `選手#${newNumber}`;
       }
       saveToLocalStorage();
       renderHistoryModalList();
       renderGameTab();
+      renderScoresheetTab();
       showToast(`背番号を #${ev.number} (${ev.playerName}) に修正しました`, 'success');
     }
 
@@ -2218,9 +2224,30 @@ function openTimeoutModal(side) {
         return;
       }
 
-      const reversed = [...state.events].reverse();
-      listEl.innerHTML = reversed.map(ev => {
+      // 各イベント時点のチーム累計点・スコアボード点数を事前計算
+      let runWhite = 0;
+      let runBlue = 0;
+      const enriched = state.events.map(ev => {
+        const beforeTeamScore = ev.side === 'white' ? runWhite : runBlue;
+        if (ev.type === 'score') {
+          if (ev.side === 'white') runWhite += ev.points;
+          else runBlue += ev.points;
+        }
+        const afterTeamScore = ev.side === 'white' ? runWhite : runBlue;
+        return {
+          ev,
+          beforeTeamScore,
+          afterTeamScore,
+          boardWhite: runWhite,
+          boardBlue: runBlue
+        };
+      });
+
+      const reversed = [...enriched].reverse();
+      listEl.innerHTML = reversed.map(item => {
+        const { ev, beforeTeamScore, afterTeamScore, boardWhite, boardBlue } = item;
         const team = getTeamBySide(ev.side);
+        const targetKey = isHanashiSide(ev.side) ? 'hanashi' : 'opponent';
         const sideBadge = ev.side === 'white'
           ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">白</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px]">青</span>`;
@@ -2231,11 +2258,12 @@ function openTimeoutModal(side) {
         if (ev.type === 'timeout') {
           return `
             <div class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="${qColor}">[${qLabel}]</span>
                 ${sideBadge}
                 <span class="font-bold text-slate-700">${team.name || 'チーム'}</span>
                 <span class="text-purple-700 font-black">タイムアウト(${ev.minuteLabel || '○'})</span>
+                <span class="text-[10px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">白${boardWhite}-${boardBlue}青</span>
               </div>
               <button onclick="deleteSingleEvent(${ev.id})" class="text-slate-400 hover:text-red-600 font-bold px-1.5">削除</button>
             </div>
@@ -2243,23 +2271,31 @@ function openTimeoutModal(side) {
         }
 
         const actionLabel = ev.type === 'score'
-          ? `<span class="text-emerald-700 font-black">+${ev.points}点</span>`
+          ? `<span class="text-emerald-700 font-black">+${ev.points}点</span>
+             <span class="text-[11px] font-black text-emerald-900 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">${afterTeamScore}点目 (${beforeTeamScore}→${afterTeamScore})</span>`
           : `<span class="text-amber-700 font-black">ファウル(${ev.foulType})</span>`;
+
+        const boardPill = `<span class="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">白${boardWhite}-${boardBlue}青</span>`;
 
         const optionsHTML = [
           `<option value="?" ${ev.number === '?' ? 'selected' : ''}>#? 不明</option>`,
-          ...team.players.map(p => { const en = getEffectiveNumber(p); return `<option value="${en}" ${ev.number === en ? 'selected' : ''}>#${en} ${p.name}</option>`; })
+          ...team.players.map(p => {
+            const en = getEffectiveNumber(p, targetKey);
+            if (!en) return '';
+            return `<option value="${en}" ${String(ev.number) === en ? 'selected' : ''}>#${en} ${p.name}</option>`;
+          }).filter(Boolean)
         ].join('');
 
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isUnknown ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
-            <div class="flex items-center gap-1.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isUnknown ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="${qColor}">[${qLabel}]</span>
               ${sideBadge}
               ${actionLabel}
+              ${boardPill}
               ${isUnknown ? '<span class="text-[10px] font-black bg-amber-500 text-white px-1.5 py-0.5 rounded">要修正</span>' : ''}
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center justify-end gap-1.5">
               <select onchange="updateEventPlayerNumber(${ev.id}, this.value)"
                 class="px-2 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg">
                 ${optionsHTML}
@@ -2402,7 +2438,7 @@ function openTimeoutModal(side) {
         const targetKey = isHanashi ? 'hanashi' : 'opponent';
         const activePlayers = activeNums
           .map(num => {
-            const found = team.players.find(p => getEffectiveNumber(p, targetKey) === num || p.number === num);
+            const found = team.players.find(p => getEffectiveNumber(p, targetKey) === num);
             return found ? { ...found, _dispNum: getEffectiveNumber(found, targetKey) } : null;
           })
           .filter(Boolean);
