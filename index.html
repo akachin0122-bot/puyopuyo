@@ -2098,6 +2098,23 @@ const parsed = JSON.parse(rawText);
       renderLineupModal();
     }
 
+    function setParticipationStatus(number, status, event) {
+      if (event) event.stopPropagation();
+      if (!number) return;
+      const side = activeLineupModalSide;
+      const q = state.currentQuarter;
+      if (status === 'none') {
+        delete state.participation[side][q][number];
+      } else {
+        state.participation[side][q][number] = status;
+      }
+      saveToLocalStorage();
+      renderLineupModal();
+      renderScoresheetTab();
+      const labelMap = { start: 'スタメン(／)', sub: '途中交代(＼)', both: '両方(×)', none: '出場なし(消去)' };
+      showToast(`#${number} の${q === 5 ? 'OT' : q + 'Q'}記録を「${labelMap[status] || status}」に変更しました`, 'info');
+    }
+
     function renderLineupModal() {
       const side = activeLineupModalSide;
       const q = state.currentQuarter;
@@ -2125,30 +2142,44 @@ const parsed = JSON.parse(rawText);
       grid.innerHTML = benchPlayers.map(p => {
         const effNum = getEffectiveNumber(p, targetKey);
         const isOn = courtArr.includes(effNum);
+        const curStatus = state.participation[side][q][effNum] || 'none';
         const fouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === effNum).length;
         const playedQs = [1, 2, 3, 4].filter(qn => state.participation[side][qn][effNum]);
 
+        const btnBase = "flex-1 py-1 rounded text-[10px] font-black border transition";
+        const activeStart = curStatus === 'start' ? 'bg-orange-500 text-white border-orange-600 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+        const activeSub = curStatus === 'sub' ? 'bg-sky-600 text-white border-sky-700 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+        const activeBoth = curStatus === 'both' ? 'bg-purple-600 text-white border-purple-700 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+        const activeNone = curStatus === 'none' ? 'bg-slate-700 text-white border-slate-800' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-red-600' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-red-50 hover:text-red-600');
+
         return `
-          <button onclick="toggleCourtPlayerInModal('${effNum}')"
-            class="p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between ${
+          <div class="p-2 rounded-xl border-2 text-left transition flex flex-col justify-between gap-1.5 ${
               isOn
                 ? 'bg-emerald-600 text-white border-emerald-700 shadow-md'
                 : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
             }">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm font-black ${isOn ? 'text-white' : 'text-slate-900'}">#${effNum}</span>
-                <span class="text-xs font-bold truncate">${p.name}</span>
+            <button type="button" onclick="toggleCourtPlayerInModal('${effNum}')" class="w-full text-left flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-black ${isOn ? 'text-white' : 'text-slate-900'}">#${effNum}</span>
+                  <span class="text-xs font-bold truncate">${p.name}</span>
+                </div>
+                <div class="text-[10px] mt-0.5 ${isOn ? 'text-emerald-100' : 'text-slate-400'}">
+                  出場Q: ${playedQs.length > 0 ? playedQs.map(n => n + 'Q').join(',') : 'なし'}
+                </div>
               </div>
-              <div class="text-[10px] mt-0.5 ${isOn ? 'text-emerald-100' : 'text-slate-400'}">
-                出場Q: ${playedQs.length > 0 ? playedQs.map(n => n + 'Q').join(',') : 'なし'}
+              <div class="flex flex-col items-end gap-1 shrink-0 ml-1">
+                ${isOn ? '<span class="text-[10px] font-black bg-white text-emerald-700 px-1.5 py-0.5 rounded">出場中</span>' : ''}
+                ${fouls > 0 ? `<span class="text-[10px] font-black px-1.5 py-0.2 rounded ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
               </div>
+            </button>
+            <div class="flex gap-1 pt-1 border-t ${isOn ? 'border-emerald-500/70' : 'border-slate-100'}">
+              <button type="button" onclick="setParticipationStatus('${effNum}', 'start', event)" class="${btnBase} ${activeStart}" title="スタメン（／）">／</button>
+              <button type="button" onclick="setParticipationStatus('${effNum}', 'sub', event)" class="${btnBase} ${activeSub}" title="途中交代（＼）">＼</button>
+              <button type="button" onclick="setParticipationStatus('${effNum}', 'both', event)" class="${btnBase} ${activeBoth}" title="両方（×）">×</button>
+              <button type="button" onclick="setParticipationStatus('${effNum}', 'none', event)" class="${btnBase} ${activeNone}" title="斜線を消す">消</button>
             </div>
-            <div class="flex flex-col items-end gap-1 shrink-0 ml-1">
-              ${isOn ? '<span class="text-[10px] font-black bg-white text-emerald-700 px-1.5 py-0.5 rounded">出場中</span>' : ''}
-              ${fouls > 0 ? `<span class="text-[10px] font-black px-1.5 py-0.2 rounded ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
-            </div>
-          </button>
+          </div>
         `;
       }).join('');
     }
