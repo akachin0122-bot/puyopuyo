@@ -2118,6 +2118,10 @@ const parsed = JSON.parse(rawText);
           showToast(`${teamName} ${dispLabel} ファウル(${foulType}) [計${newCount}回]`, newCount >= 5 ? 'error' : 'info');
         }
       } else if (mode.type === 'violation') {
+        if (!isHanashi) {
+          showToast('バイオレーションは自チーム（葉梨）のみ記録できます', 'error');
+          return;
+        }
         const vType = mode.value;
         state.events.push({
           id: Date.now() + Math.random(),
@@ -2592,7 +2596,7 @@ function openTimeoutModal(side) {
       } else if (mode.type === 'violation') {
         barContainer.className = 'bg-indigo-50 rounded-2xl shadow-lg border-2 border-indigo-500 p-2.5 sticky bottom-2 z-30 transition-all';
         bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-white bg-indigo-600 px-2.5 py-1 rounded-lg flex-1 animate-pulse';
-        bannerEl.innerHTML = `<span>メモ【${mode.value}】：該当選手の背番号（または？不明）をタップ！</span>`;
+        bannerEl.innerHTML = `<span>メモ【${mode.value}】：葉梨の該当選手（または？不明）をタップ！</span>`;
         cancelBtn.classList.remove('hidden');
         const vb = document.getElementById(`mode-btn-v-${mode.value}`);
         if (vb) vb.classList.add('ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white');
@@ -3177,8 +3181,7 @@ function renderScoresheetTab() {
             </div>
           </div>
           <div class="space-y-4">
-            ${buildViolationSection('white', whiteTeam, '白')}
-            ${buildViolationSection('blue', blueTeam, '青')}
+            ${buildViolationSection(state.hanashiColor, state.hanashi, state.hanashiColor === 'white' ? '白' : '青')}
           </div>
         `;
       }
