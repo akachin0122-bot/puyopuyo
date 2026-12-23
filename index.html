@@ -181,17 +181,45 @@
       box-sizing: border-box;
     }
 
-    /* 厳格なA4縦1枚印刷用設定 */
+    .scoresheet-page2 {
+      width: 794px;
+      min-height: 1122px;
+      background: #ffffff;
+      margin: 20px auto 0;
+      padding: 18px 22px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+      border: 1px solid #cbd5e1;
+      color: #111827;
+      font-family: 'Noto Sans JP', sans-serif;
+      box-sizing: border-box;
+    }
+
+    /* 厳格なA4縦1枚（または2ページ目込み）印刷用設定 */
     @media print {
       html, body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
         width: 210mm !important;
-        height: 296mm !important;
-        overflow: hidden !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+      body.print-single-page, html.print-single-page {
+        height: 296mm !important;
+        overflow: hidden !important;
+      }
+      body.print-single-page .scoresheet-page2 {
+        display: none !important;
+      }
+      .scoresheet-page2 {
+        box-shadow: none !important;
+        border: none !important;
+        width: 210mm !important;
+        min-height: 290mm !important;
+        padding: 8mm 10mm !important;
+        margin: 0 auto !important;
+        page-break-before: always !important;
+        break-before: page !important;
       }
       .no-print {
         display: none !important;
@@ -671,6 +699,33 @@
             T<br><span class="text-[9px] font-normal">テクニカル</span>
           </button>
         </div>
+
+        <div class="grid grid-cols-6 gap-1 mt-1.5 pt-1.5 border-t border-slate-200">
+          <button onclick="setInputMode('violation', 'トラベ')" id="mode-btn-v-トラベ"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            トラベ
+          </button>
+          <button onclick="setInputMode('violation', 'ダブル')" id="mode-btn-v-ダブル"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            ダブル
+          </button>
+          <button onclick="setInputMode('violation', '5秒')" id="mode-btn-v-5秒"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            5秒
+          </button>
+          <button onclick="setInputMode('violation', '24秒')" id="mode-btn-v-24秒"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            24秒
+          </button>
+          <button onclick="setInputMode('violation', 'ライン')" id="mode-btn-v-ライン"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            ライン
+          </button>
+          <button onclick="setInputMode('violation', 'その他')" id="mode-btn-v-その他"
+            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            その他
+          </button>
+        </div>
       </div>
     </section>
 
@@ -683,7 +738,11 @@
           <h2 class="text-sm sm:text-base font-bold text-slate-800">公式スコアシート プレビュー（A4縦1枚）</h2>
           <p class="text-xs text-slate-500">1Q/3Qは赤字、2Q/4Qは黒字で自動描画されます。</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <input type="checkbox" id="toggle-print-page2" checked class="w-4 h-4 accent-indigo-600 rounded" />
+            <span>2ページ目（バイオレーション記録）も印刷</span>
+          </label>
           <button onclick="printScoresheetWithTitle()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center gap-1.5">
             <span>🖨 印刷 / PDF保存</span>
           </button>
@@ -692,6 +751,7 @@
 
       <div class="scoresheet-wrapper">
         <div class="scoresheet-paper" id="scoresheet-render-area"></div>
+        <div class="scoresheet-page2" id="scoresheet-page2-render-area"></div>
       </div>
     </section>
 
@@ -2057,6 +2117,21 @@ const parsed = JSON.parse(rawText);
         } else {
           showToast(`${teamName} ${dispLabel} ファウル(${foulType}) [計${newCount}回]`, newCount >= 5 ? 'error' : 'info');
         }
+      } else if (mode.type === 'violation') {
+        const vType = mode.value;
+        state.events.push({
+          id: Date.now() + Math.random(),
+          type: 'violation',
+          side,
+          quarter: state.currentQuarter,
+          number,
+          playerName: name,
+          violationType: vType
+        });
+        resetInputMode(false);
+        saveToLocalStorage();
+        renderGameTab();
+        showToast(`${teamName} ${dispLabel} バイオレーション(${vType}) 記録`, 'info');
       }
     }
 
@@ -2375,7 +2450,9 @@ function openTimeoutModal(side) {
         const actionLabel = ev.type === 'score'
           ? `${ptsSelectHTML}
              <span class="text-[11px] font-black text-emerald-900 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">${afterTeamScore}点目 (${beforeTeamScore}→${afterTeamScore})</span>`
-          : `<span class="text-amber-700 font-black">ファウル(${ev.foulType})</span>`;
+          : ev.type === 'violation'
+            ? `<span class="text-indigo-700 font-black bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded">バイオ(${ev.violationType})</span>`
+            : `<span class="text-amber-700 font-black">ファウル(${ev.foulType})</span>`;
 
         const boardPill = `<span class="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">白${boardWhite}-${boardBlue}青</span>`;
 
@@ -2490,6 +2567,10 @@ function openTimeoutModal(side) {
         const b = document.getElementById(`mode-btn-${key}`);
         if (b) b.classList.remove('ring-4', 'ring-slate-900', 'scale-105');
       });
+      ['トラベ', 'ダブル', '5秒', '24秒', 'ライン', 'その他'].forEach(vk => {
+        const vb = document.getElementById(`mode-btn-v-${vk}`);
+        if (vb) vb.classList.remove('ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white');
+      });
 
       if (mode.type === 'score2') {
         barContainer.className = 'bg-white rounded-2xl shadow-md border-2 border-slate-300 p-2.5 sticky bottom-2 z-30 transition-all';
@@ -2508,6 +2589,13 @@ function openTimeoutModal(side) {
         bannerEl.innerHTML = `<span>⚠️ ファウル【${mode.value}】モード：ファウルした選手の背番号をタップ！</span>`;
         cancelBtn.classList.remove('hidden');
         document.getElementById(`mode-btn-${mode.value}`)?.classList.add('ring-4', 'ring-slate-900', 'scale-105');
+      } else if (mode.type === 'violation') {
+        barContainer.className = 'bg-indigo-50 rounded-2xl shadow-lg border-2 border-indigo-500 p-2.5 sticky bottom-2 z-30 transition-all';
+        bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-white bg-indigo-600 px-2.5 py-1 rounded-lg flex-1 animate-pulse';
+        bannerEl.innerHTML = `<span>メモ【${mode.value}】：該当選手の背番号（または？不明）をタップ！</span>`;
+        cancelBtn.classList.remove('hidden');
+        const vb = document.getElementById(`mode-btn-v-${mode.value}`);
+        if (vb) vb.classList.add('ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white');
       }
 
       document.getElementById('sb-white-name').textContent = whiteTeam.name || '白チーム';
@@ -3003,6 +3091,97 @@ function renderScoresheetTab() {
           </div>
         </div>
       `;
+
+      // 2ページ目：バイオレーション振り返りシート
+      const page2El = document.getElementById('scoresheet-page2-render-area');
+      if (page2El) {
+        const vTypes = ['トラベ', 'ダブル', '5秒', '24秒', 'ライン', 'その他'];
+        const buildViolationSection = (side, team, colorLabel) => {
+          const vEvs = state.events.filter(e => e.type === 'violation' && e.side === side);
+          const matrixRows = vTypes.map(vt => {
+            const counts = [1, 2, 3, 4, 5].map(qn => vEvs.filter(e => e.violationType === vt && e.quarter === qn).length);
+            const total = counts.reduce((a, b) => a + b, 0);
+            return `
+              <tr>
+                <td class="border border-slate-800 px-2 py-1 font-bold bg-slate-50 text-left">${vt}</td>
+                <td class="border border-slate-800 px-1 py-1 text-center ${counts[0] ? 'text-red-600 font-black' : 'text-slate-300'}">${counts[0] || '-'}</td>
+                <td class="border border-slate-800 px-1 py-1 text-center ${counts[1] ? 'font-black' : 'text-slate-300'}">${counts[1] || '-'}</td>
+                <td class="border border-slate-800 px-1 py-1 text-center ${counts[2] ? 'text-red-600 font-black' : 'text-slate-300'}">${counts[2] || '-'}</td>
+                <td class="border border-slate-800 px-1 py-1 text-center ${counts[3] ? 'font-black' : 'text-slate-300'}">${counts[3] || '-'}</td>
+                <td class="border border-slate-800 px-1 py-1 text-center ${counts[4] ? 'font-black' : 'text-slate-300'}">${counts[4] || '-'}</td>
+                <td class="border border-slate-800 px-2 py-1 text-center font-black bg-indigo-50">${total}</td>
+              </tr>
+            `;
+          }).join('');
+
+          const logRows = vEvs.length === 0
+            ? `<tr><td colspan="4" class="border border-slate-300 px-2 py-3 text-center text-slate-400">記録なし</td></tr>`
+            : vEvs.map(e => {
+                const qL = e.quarter === 5 ? 'OT' : `${e.quarter}Q`;
+                const qCls = (e.quarter === 1 || e.quarter === 3) ? 'text-red-600 font-bold' : 'text-slate-900 font-bold';
+                return `
+                  <tr>
+                    <td class="border border-slate-300 px-2 py-1 text-center ${qCls}">${qL}</td>
+                    <td class="border border-slate-300 px-2 py-1 text-center font-bold">#${e.number}</td>
+                    <td class="border border-slate-300 px-2 py-1">${e.playerName || ''}</td>
+                    <td class="border border-slate-300 px-2 py-1 font-bold text-indigo-800">${e.violationType}</td>
+                  </tr>
+                `;
+              }).join('');
+
+          return `
+            <div class="border-2 ${side === 'white' ? 'border-slate-900' : 'border-blue-700'} rounded-lg p-3 bg-white">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-black">${team.name || 'チーム'}（${colorLabel}）</h3>
+                <span class="text-xs font-bold bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded">合計 ${vEvs.length} 回</span>
+              </div>
+              <table class="w-full border-collapse text-[11px] mb-3">
+                <thead>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-800 px-2 py-1 text-left w-24">種類</th>
+                    <th class="border border-slate-800 px-1 py-1 text-red-600">1Q</th>
+                    <th class="border border-slate-800 px-1 py-1">2Q</th>
+                    <th class="border border-slate-800 px-1 py-1 text-red-600">3Q</th>
+                    <th class="border border-slate-800 px-1 py-1">4Q</th>
+                    <th class="border border-slate-800 px-1 py-1">OT</th>
+                    <th class="border border-slate-800 px-2 py-1 bg-indigo-50">計</th>
+                  </tr>
+                </thead>
+                <tbody>${matrixRows}</tbody>
+              </table>
+              <div class="text-[11px] font-bold text-slate-700 mb-1">詳細ログ（Q・選手・種類）</div>
+              <table class="w-full border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-50">
+                    <th class="border border-slate-300 px-2 py-1 w-12">Q</th>
+                    <th class="border border-slate-300 px-2 py-1 w-16">背番号</th>
+                    <th class="border border-slate-300 px-2 py-1 text-left">選手名</th>
+                    <th class="border border-slate-300 px-2 py-1 text-left w-24">種類</th>
+                  </tr>
+                </thead>
+                <tbody>${logRows}</tbody>
+              </table>
+            </div>
+          `;
+        };
+
+        page2El.innerHTML = `
+          <div class="border-b-2 border-slate-900 pb-2 mb-4 flex items-end justify-between">
+            <div>
+              <div class="text-lg font-black tracking-wide">試合振り返りシート（バイオレーション記録）</div>
+              <div class="text-xs text-slate-600 mt-0.5">${dateParts.y}年${dateParts.m}月${dateParts.d}日 ／ ${state.meta.tournament || ''} ／ 会場: ${state.meta.venue || ''}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-black">${whiteTeam.name || '白'} ${scores.white.total} - ${scores.blue.total} ${blueTeam.name || '青'}</div>
+              <div class="text-[10px] text-slate-500">2ページ目（チーム振り返り用メモ・公式提出不要）</div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            ${buildViolationSection('white', whiteTeam, '白')}
+            ${buildViolationSection('blue', blueTeam, '青')}
+          </div>
+        `;
+      }
     }
 
 
@@ -3014,10 +3193,21 @@ function renderScoresheetTab() {
         .replace(/[\\/:*?"<>|\s]+/g, '_');
       const filename = oppName ? `${dateStr}_${oppName}` : `${dateStr}_葉梨スコア表`;
 
+      const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
+      if (!includePage2) {
+        document.documentElement.classList.add('print-single-page');
+        document.body.classList.add('print-single-page');
+      } else {
+        document.documentElement.classList.remove('print-single-page');
+        document.body.classList.remove('print-single-page');
+      }
+
       document.title = filename;
 
       const restoreTitle = () => {
         document.title = originalTitle;
+        document.documentElement.classList.remove('print-single-page');
+        document.body.classList.remove('print-single-page');
         window.removeEventListener('afterprint', restoreTitle);
       };
       window.addEventListener('afterprint', restoreTitle);
