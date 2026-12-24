@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-family: 'Inter', 'Noto+Sans+JP', sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
@@ -58,14 +58,12 @@
     }
 
     /* 出場時限の斜線描画 */
-    /* スタメン：右上から左下（／） */
     .slash-start-red {
       background-image: linear-gradient(to bottom right, transparent 45%, #dc2626 47%, #dc2626 53%, transparent 55%);
     }
     .slash-start-black {
       background-image: linear-gradient(to bottom right, transparent 45%, #111827 47%, #111827 53%, transparent 55%);
     }
-    /* 途中交代：左上から右下（＼） */
     .slash-sub-red {
       background-image: linear-gradient(to top right, transparent 45%, #dc2626 47%, #dc2626 53%, transparent 55%);
     }
@@ -83,7 +81,6 @@
         linear-gradient(to bottom right, transparent 45%, #111827 47%, #111827 53%, transparent 55%);
     }
 
-    /* チームファウル ×印 */
     .tf-cross-red {
       color: #dc2626;
       font-weight: 900;
@@ -95,7 +92,6 @@
       font-size: 12px !important;
     }
 
-    /* ランニングスコア用 */
     .rs-table {
       border-collapse: collapse;
       width: 100%;
@@ -153,7 +149,6 @@
     .text-q-red { color: #dc2626; }
     .text-q-black { color: #111827; }
 
-    /* 1Q・2Qファール識別用の四角枠 */
     .foul-box-1q {
       display: inline-flex;
       align-items: center;
@@ -194,7 +189,6 @@
       box-sizing: border-box;
     }
 
-    /* 厳格なA4縦1枚（または2ページ目込み）印刷用設定 */
     @media print {
       html, body {
         background: #ffffff !important;
@@ -273,7 +267,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- トップヘッダー＆タブナビゲーション -->
   <header class="no-print bg-slate-900 text-white sticky top-0 z-40 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 shrink-0">
@@ -281,7 +274,6 @@
         <h1 class="font-bold text-sm sm:text-base tracking-tight hidden sm:block">デジタルスコアシート</h1>
       </div>
 
-      <!-- メインタブ -->
       <nav class="flex bg-slate-800 p-0.5 rounded-xl flex-1 sm:flex-none justify-between gap-1">
         <button onclick="switchTab('setup')" id="tab-btn-setup"
           class="flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white shadow">
@@ -297,7 +289,6 @@
         </button>
       </nav>
 
-      <!-- APIキー設定ボタン -->
       <button onclick="openApiKeyModal()" id="header-apikey-btn"
         class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 shrink-0 bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700"
         title="Gemini APIキーの設定">
@@ -306,18 +297,12 @@
       </button>
     </div>
   </header>
-  <!-- トースト通知 -->
   <div id="toast-container" class="no-print fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-sm px-3"></div>
 
-  <!-- メインコンテンツ領域 -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 flex flex-col">
 
-    <!-- =========================================================
-         TAB 1: チーム設定・マスタ管理・画像OCR読み取り
-    ========================================================= -->
+    <!-- TAB 1 -->
     <section id="tab-setup" class="space-y-4">
-
-      <!-- 試合基本情報＆白/青切り替えカード -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
@@ -328,7 +313,6 @@
             <p class="text-xs text-slate-500 mt-0.5">葉梨のユニフォーム色（上段：白 ／ 下段：青）をワンタッチで切り替えられます</p>
           </div>
 
-          <!-- 白 / 青 ワンタッチ切替トグル -->
           <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
             <button onclick="setHanashiColor('white')" id="btn-color-white"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm border border-slate-300">
@@ -343,7 +327,6 @@
           </div>
         </div>
 
-        <!-- 背番号モード切替（練習試合 / 公式戦） -->
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-slate-700">背番号モード（練習試合 / 公式戦）</div>
@@ -367,7 +350,6 @@
           </div>
         </div>
 
-        <!-- 試合メタデータ入力 -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">大会名</label>
@@ -392,10 +374,7 @@
         </div>
       </div>
 
-      <!-- 2カラム：自チーム（葉梨マスタ） & 相手チーム（カメラ・写真一覧OCR） -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        <!-- 左：自チーム（葉梨）マスタ -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -410,7 +389,6 @@
             </button>
           </div>
 
-          <!-- コーチ情報 -->
           <div class="grid grid-cols-2 gap-2 mt-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <div>
               <label class="block text-[11px] font-bold text-slate-500">コーチ</label>
@@ -423,21 +401,25 @@
                 class="w-full mt-0.5 px-2 py-1 text-xs bg-white border border-slate-300 rounded-lg" />
             </div>
           </div>
-          <!-- スプレッドシート共有バー -->
+
           <div class="mt-2.5 p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <span class="text-sm">📊</span>
               <div>
                 <div class="text-[11px] font-bold text-emerald-900">スプレッドシート共有</div>
-                <div class="text-[10px] text-emerald-700">起動時に自動読込・変更時は上書き保存</div>
+                <div id="gas-status-text" class="text-[10px] text-emerald-700">起動時に自動読込・変更時は上書き保存</div>
               </div>
             </div>
-            <button onclick="syncToSpreadsheet()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-xs font-bold shadow-xs shrink-0">
-              ⬆️ 上書き保存
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openGasModal()" class="px-2 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-bold">
+                ⚙️ URL
+              </button>
+              <button onclick="syncToSpreadsheet()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-xs font-bold shadow-xs shrink-0">
+                ⬆️ 上書き保存
+              </button>
+            </div>
           </div>
 
-     <!-- 選手追加フォーム -->
           <div class="flex gap-1.5 mt-3">
             <input type="number" id="hanashi-add-num" placeholder="背番号" class="w-16 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
             <input type="number" id="hanashi-add-grade" placeholder="学年" min="1" max="6" class="w-14 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -447,11 +429,9 @@
             </button>
           </div>
 
-          <!-- 葉梨選手一覧 -->
           <div class="mt-3 max-h-[340px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100" id="hanashi-player-list"></div>
         </div>
 
-        <!-- 右：相手チーム（カメラ撮影・写真一覧からOCR読取） -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -466,7 +446,6 @@
             </button>
           </div>
 
-          <!-- カメラ / 写真一覧 選択エリア -->
           <div class="mt-3 p-3 bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-dashed border-orange-300 rounded-xl">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
               <div class="text-center sm:text-left">
@@ -474,16 +453,11 @@
                 <p class="text-[11px] text-orange-700 mt-0.5">「カメラ撮影」も「写真一覧（アルバム）から選択」もOK！</p>
               </div>
               <label class="cursor-pointer px-3.5 py-2 bg-orange-500 hover:bg-orange-600 active:scale-95 transition text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
                 <span>写真を選択 / 撮影</span>
                 <input type="file" id="ocr-file-input" accept="image/*" class="hidden" onchange="handleOpponentImageUpload(event)" />
               </label>
             </div>
 
-            <!-- APIキー未設定時の案内バー -->
             <div id="ocr-apikey-warning" class="mt-2.5 pt-2 border-t border-orange-200 flex items-center justify-between gap-2 text-[11px]">
               <span class="text-amber-800 font-bold">⚠️ AI読取を使うには最初に1回だけAPIキー登録が必要です</span>
               <button onclick="openApiKeyModal()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg shrink-0">
@@ -491,17 +465,11 @@
               </button>
             </div>
 
-            <!-- OCRローディング表示 -->
             <div id="ocr-loading" class="hidden mt-2.5 pt-2.5 border-t border-orange-200 flex items-center justify-center gap-2 text-orange-800 text-xs font-bold">
-              <svg class="animate-spin h-4 w-4 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
               <span>AIがメンバー表から背番号・氏名・学年を読み取っています...</span>
             </div>
           </div>
 
-          <!-- 相手チーム名＆コーチ入力 -->
           <div class="mt-3 space-y-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <div>
               <label class="block text-[11px] font-bold text-slate-500">相手チーム名</label>
@@ -528,7 +496,6 @@
             </div>
           </div>
 
-          <!-- 相手選手追加フォーム -->
           <div class="flex gap-1.5 mt-3">
             <input type="number" id="opponent-add-num" placeholder="背番号" class="w-16 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
             <input type="number" id="opponent-add-grade" placeholder="学年" min="1" max="6" class="w-14 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -538,7 +505,6 @@
             </button>
           </div>
 
-          <!-- ▼ テキスト一括登録エリア（チーム名・コーチ等も自動読取対応） -->
           <div class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <p class="text-xs font-bold text-slate-700">📝 テキストからまとめて一括登録（チーム名・コーチも自動反映）</p>
             <textarea id="bulk-text-input" rows="4" placeholder="ここにメンバー表テキストを貼り付け&#10;例：&#10;チーム：掛川城北バスケットボールクラブ&#10;#1 森田 蒼大 (5年)&#10;コーチ：山崎公美子" class="w-full p-2 text-xs border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-orange-500"></textarea>
@@ -547,28 +513,19 @@
             </button>
           </div>
 
-          <!-- 相手選手一覧 -->
           <div class="mt-3 max-h-[220px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100" id="opponent-player-list"></div>
         </div>
       </div>
 
-      <!-- 次へ進むボタン -->
       <div class="flex justify-end">
         <button onclick="switchTab('game')" class="w-full sm:w-auto px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2">
           <span>準備完了！試合入力画面へ進む</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
         </button>
       </div>
     </section>
 
-
-    <!-- =========================================================
-         TAB 2: 試合入力画面
-    ========================================================= -->
+    <!-- TAB 2 -->
     <section id="tab-game" class="hidden flex-1 flex flex-col justify-between gap-2">
-
       <div class="bg-slate-900 text-white rounded-2xl p-2.5 shadow-md">
         <div class="flex items-center justify-between gap-1.5 mb-2">
           <div class="flex gap-1 bg-slate-800 p-0.5 rounded-xl flex-1">
@@ -673,7 +630,6 @@
           </span>
         </div>
 
-        <!-- +1点(FT)・ファウルボタン（3列×2段で大きくタップしやすく） -->
         <div class="grid grid-cols-3 gap-1.5">
           <button onclick="setInputMode('ft', 1)" id="mode-btn-ft"
             class="py-3.5 sm:py-4 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
@@ -701,7 +657,6 @@
           </button>
         </div>
 
-        <!-- バイオレーションボタン（3列×2段で大きく押しやすく） -->
         <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2 border-t border-slate-200">
           <button onclick="setInputMode('violation', 'トラベ')" id="mode-btn-v-トラベ"
             class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
@@ -731,9 +686,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         TAB 3: スコア表出力
-    ========================================================= -->
+    <!-- TAB 3 -->
     <section id="tab-sheet" class="hidden space-y-4">
       <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -743,7 +696,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
             <input type="checkbox" id="toggle-print-page2" checked class="w-4 h-4 accent-indigo-600 rounded" />
-            <span>2ページ目（バイオレーション記録）も印刷</span>
+            <span>2ページ目（振り返りシート）も印刷</span>
           </label>
           <button onclick="printScoresheetWithTitle()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center gap-1.5">
             <span>🖨 印刷 / PDF保存</span>
@@ -756,10 +709,9 @@
         <div class="scoresheet-page2" id="scoresheet-page2-render-area"></div>
       </div>
     </section>
-
   </main>
- <!-- モーダル各種 -->
-  <!-- 選手編集モーダル -->
+
+  <!-- モーダル各種 -->
   <div id="edit-player-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -795,7 +747,6 @@
     </div>
   </div>
 
-  <!-- スプレッドシート共有モーダル -->
   <div id="gas-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -807,7 +758,6 @@
       </div>
       <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
         <p>Google Apps Script（GAS）のウェブアプリURLを設定すると、葉梨のメンバーマスタをスプレッドシート経由で全員と共有できます。</p>
-        <p class="text-amber-700 font-bold">※「シートへ上書き保存」を押すと、スプレッドシートの古いデータは消去され、現在の最新メンバー一覧だけが登録されます。</p>
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">GAS ウェブアプリURL</label>
@@ -928,22 +878,13 @@
   </div>
 
   <script>
-
-    // =========================================================
-    // 選手マスタ編集機能（背番号・学年・氏名）
-    // =========================================================
     let editingPlayerTarget = 'hanashi';
     let editingPlayerIndex = -1;
 
     function getEffectiveNumber(player, target = null) {
       if (!player) return '';
-      // 相手の背番号は常に読み取った/入力した背番号（p.number）をそのまま使用し、公式戦番号モードの影響を受けない
-      if (target === 'opponent') {
-        return String(player.number ?? '').trim();
-      }
-      if (state.numberMode === 'official') {
-        return String(player.officialNumber ?? '').trim();
-      }
+      if (target === 'opponent') return String(player.number ?? '').trim();
+      if (state.numberMode === 'official') return String(player.officialNumber ?? '').trim();
       return String(player.number ?? '').trim();
     }
 
@@ -953,25 +894,16 @@
       sortTeamPlayers('hanashi');
       saveToLocalStorage();
       renderAll();
-      showToast(
-        mode === 'official'
-          ? '「🏆 公式戦番号」モードに切り替えました'
-          : '「🏀 練習試合番号」モードに切り替えました',
-        'success'
-      );
+      showToast(mode === 'official' ? '「🏆 公式戦番号」モードに切り替えました' : '「🏀 練習試合番号」モードに切り替えました', 'success');
     }
 
     function clearAllOfficialNumbers() {
-      openConfirmModal(
-        '公式戦番号の全クリア',
-        '登録されている全選手の「公式戦番号」をクリアして「未設定」にしますか？（練習試合番号は保持されます）',
-        () => {
-          state.hanashi.players.forEach(p => { p.officialNumber = ''; });
-          saveToLocalStorage();
-          renderAll();
-          showToast('全選手の公式戦番号をクリアしました', 'success');
-        }
-      );
+      openConfirmModal('公式戦番号の全クリア', '登録されている全選手の「公式戦番号」をクリアして「未設定」にしますか？', () => {
+        state.hanashi.players.forEach(p => { p.officialNumber = ''; });
+        saveToLocalStorage();
+        renderAll();
+        showToast('全選手の公式戦番号をクリアしました', 'success');
+      });
     }
 
     function openEditPlayerModal(target, idx) {
@@ -984,21 +916,10 @@
         document.getElementById('edit-player-mode-badge').textContent = '📷 相手チーム（読取・入力された背番号）';
         document.getElementById('edit-player-mode-badge').className = 'text-[11px] font-bold text-blue-600';
         document.getElementById('edit-player-num').value = String(p.number || '').trim();
-        document.getElementById('edit-player-num').placeholder = '背番号';
       } else {
-        document.getElementById('edit-player-mode-badge').textContent = isOfficial
-          ? '🏆 公式戦用の背番号を編集（空欄＝未設定、通常番号は保持されます）'
-          : '🏀 練習試合用の背番号を編集';
-        document.getElementById('edit-player-mode-badge').className = isOfficial
-          ? 'text-[11px] font-bold text-amber-600'
-          : 'text-[11px] font-bold text-orange-600';
-        const offVal = (p.officialNumber !== undefined && String(p.officialNumber).trim() !== '') ? String(p.officialNumber).trim() : '';
-        document.getElementById('edit-player-num').value = isOfficial
-          ? offVal
-          : String(p.number || '').trim();
-        document.getElementById('edit-player-num').placeholder = isOfficial
-          ? '公式戦番号（未設定なら空欄のまま）'
-          : '背番号';
+        document.getElementById('edit-player-mode-badge').textContent = isOfficial ? '🏆 公式戦用の背番号を編集' : '🏀 練習試合用の背番号を編集';
+        document.getElementById('edit-player-mode-badge').className = isOfficial ? 'text-[11px] font-bold text-amber-600' : 'text-[11px] font-bold text-orange-600';
+        document.getElementById('edit-player-num').value = isOfficial ? String(p.officialNumber || '').trim() : String(p.number || '').trim();
       }
       document.getElementById('edit-player-grade').value = p.grade || '';
       document.getElementById('edit-player-name').value = p.name || '';
@@ -1018,37 +939,19 @@
       const num = document.getElementById('edit-player-num').value.trim();
       const grade = document.getElementById('edit-player-grade').value.trim();
       const name = document.getElementById('edit-player-name').value.trim();
-
       if (!name || (!num && !isOfficial)) {
         showToast('背番号と選手氏名を入力してください', 'error');
         return;
       }
       const oldEffectiveNum = getEffectiveNumber(targetPlayer, editingPlayerTarget);
-
-      if (num !== '') {
-        const duplicate = team.players.some((p, i) => i !== editingPlayerIndex && getEffectiveNumber(p, editingPlayerTarget) === num);
-        if (duplicate) {
-          showToast(`背番号 #${num} は他の選手と重複しています`, 'error');
-          return;
-        }
-      }
-
-      if (editingPlayerTarget === 'opponent') {
-        targetPlayer.number = num;
-      } else if (isOfficial) {
-        targetPlayer.officialNumber = num;
-      } else {
-        targetPlayer.number = num;
-      }
+      if (editingPlayerTarget === 'opponent') targetPlayer.number = num;
+      else if (isOfficial) targetPlayer.officialNumber = num;
+      else targetPlayer.number = num;
       targetPlayer.grade = grade;
       targetPlayer.name = name;
-
       const newEffectiveNum = getEffectiveNumber(targetPlayer, editingPlayerTarget);
-
       if (oldEffectiveNum !== newEffectiveNum) {
-        const side = (editingPlayerTarget === 'hanashi')
-          ? state.hanashiColor
-          : (state.hanashiColor === 'white' ? 'blue' : 'white');
+        const side = (editingPlayerTarget === 'hanashi') ? state.hanashiColor : (state.hanashiColor === 'white' ? 'blue' : 'white');
         [1, 2, 3, 4, 5].forEach(q => {
           const cIdx = state.onCourt[side][q].indexOf(oldEffectiveNum);
           if (cIdx >= 0) state.onCourt[side][q][cIdx] = newEffectiveNum;
@@ -1064,226 +967,96 @@
           }
         });
       }
-
       sortTeamPlayers(editingPlayerTarget);
       saveToLocalStorage();
       closeEditPlayerModal();
       renderAll();
-      showToast(`#${newEffectiveNum} ${name} の${isOfficial ? '公式戦番号' : '情報'}を更新しました`, 'success');
+      showToast(`#${newEffectiveNum} ${name} を更新しました`, 'success');
     }
 
-    // =========================================================
-    // スプレッドシート（GAS）共有機能（上書き更新・読込）
-    // =========================================================
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxY964GX6vFDijvZZHAkcarqhFpob_d171aHdhKgboAaozzOHmH5WJ7AhYiCUC4Y5bU/exec';
     const GAS_URL_STORAGE_NAME = 'minibasket_hanashi_gas_url_v1';
 
     function getStoredGasUrl() {
-      try {
-        return (localStorage.getItem(GAS_URL_STORAGE_NAME) || DEFAULT_GAS_URL).trim();
-      } catch (e) {
-        return DEFAULT_GAS_URL;
-      }
+      try { return (localStorage.getItem(GAS_URL_STORAGE_NAME) || DEFAULT_GAS_URL).trim(); } catch (e) { return DEFAULT_GAS_URL; }
     }
-
     function updateGasStatusUI() {
       const url = getStoredGasUrl();
       const statusEl = document.getElementById('gas-status-text');
-      if (!statusEl) return;
-      if (url) {
-        statusEl.textContent = '連携URL設定済（全員とマスタ共有可能）';
-        statusEl.className = 'text-[10px] text-emerald-700 font-bold';
-      } else {
-        statusEl.textContent = 'URL未設定（この端末のみ保存）';
-        statusEl.className = 'text-[10px] text-slate-500';
-      }
+      if (statusEl) statusEl.textContent = url ? '連携URL設定済（全員とマスタ共有可能）' : 'URL未設定';
     }
-
-    function openGasModal() {
-      document.getElementById('gas-url-input').value = getStoredGasUrl();
-      document.getElementById('gas-modal').classList.remove('hidden');
-    }
-
-    function closeGasModal() {
-      document.getElementById('gas-modal').classList.add('hidden');
-    }
-
+    function openGasModal() { document.getElementById('gas-url-input').value = getStoredGasUrl(); document.getElementById('gas-modal').classList.remove('hidden'); }
+    function closeGasModal() { document.getElementById('gas-modal').classList.add('hidden'); }
     function saveGasUrlFromModal() {
       const val = document.getElementById('gas-url-input').value.trim();
-      if (!val) {
-        showToast('GASのURLを入力してください', 'error');
-        return;
-      }
-      try {
-        localStorage.setItem(GAS_URL_STORAGE_NAME, val);
-        updateGasStatusUI();
-        closeGasModal();
-        showToast('スプレッドシート連携URLを保存しました', 'success');
-      } catch (e) {
-        showToast('保存に失敗しました', 'error');
-      }
+      if (!val) return showToast('GASのURLを入力してください', 'error');
+      localStorage.setItem(GAS_URL_STORAGE_NAME, val);
+      updateGasStatusUI();
+      closeGasModal();
+      showToast('スプレッドシート連携URLを保存しました', 'success');
     }
-
     function clearSavedGasUrl() {
-      try {
-        localStorage.removeItem(GAS_URL_STORAGE_NAME);
-        document.getElementById('gas-url-input').value = DEFAULT_GAS_URL;
-        updateGasStatusUI();
-        closeGasModal();
-        showToast('初期設定の共有URLに戻しました', 'info');
-      } catch (e) {}
+      localStorage.removeItem(GAS_URL_STORAGE_NAME);
+      document.getElementById('gas-url-input').value = DEFAULT_GAS_URL;
+      updateGasStatusUI();
+      closeGasModal();
     }
 
     async function syncFromSpreadsheet(isSilent = false) {
       const url = getStoredGasUrl();
-      if (!url) {
-        if (!isSilent) {
-          showToast('先に「⚙️ URL設定」からGASのURLを登録してください', 'error');
-          openGasModal();
-        }
-        return;
-      }
-
-      if (!isSilent) showToast('スプレッドシートから最新マスタを読込中...', 'info');
-
+      if (!url) return;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('通信エラー');
         const data = await res.json();
-
         if (data && Array.isArray(data.players)) {
-          const sheetMode = String(data.numberMode ?? data.mode ?? '').trim().toLowerCase();
-          if (sheetMode === 'official' || sheetMode === '公式戦') {
-            state.numberMode = 'official';
-          } else if (sheetMode === 'practice' || sheetMode === '練習試合') {
-            state.numberMode = 'practice';
-          }
-          if (data.coach !== undefined) {
-            state.hanashi.coach = data.coach;
-            document.getElementById('hanashi-coach').value = data.coach;
-          }
-          if (data.acoach !== undefined) {
-            state.hanashi.acoach = data.acoach;
-            document.getElementById('hanashi-acoach').value = data.acoach;
-          }
-          const existingMap = new Map();
-          (state.hanashi.players || []).forEach(ep => {
-            const key = String(ep.name || '').trim().replace(/[\s　]+/g, '');
-            existingMap.set(key, ep.officialNumber);
-          });
-          state.hanashi.players = data.players.map(p => {
-            const pName = String(p.name || '').trim();
-            const normName = pName.replace(/[\s　]+/g, '');
-            let rawOfficial = p.officialNumber ?? p.official_number ?? p.official_num ?? p['公式戦番号'] ?? p['officialnumber'] ?? '';
-            if (rawOfficial === '' && p && typeof p === 'object') {
-              const matchedKey = Object.keys(p).find(k => /official|公式/i.test(k));
-              if (matchedKey) rawOfficial = p[matchedKey];
-            }
-            const sheetOfficial = String(rawOfficial ?? '').trim();
-            const fallbackOfficial = existingMap.get(normName) || existingMap.get(pName) || '';
-            const finalOfficial = (sheetOfficial !== '' && sheetOfficial !== '-') ? sheetOfficial : fallbackOfficial;
-            return {
-              number: String(p.number || '').trim(),
-              officialNumber: finalOfficial,
-              grade: String(p.grade || '').trim(),
-              name: pName,
-              active: p.active !== false
-            };
-          }).filter(p => p.number && p.name);
-
+          if (data.coach !== undefined) { state.hanashi.coach = data.coach; document.getElementById('hanashi-coach').value = data.coach; }
+          if (data.acoach !== undefined) { state.hanashi.acoach = data.acoach; document.getElementById('hanashi-acoach').value = data.acoach; }
+          state.hanashi.players = data.players.map(p => ({
+            number: String(p.number || '').trim(),
+            officialNumber: String(p.officialNumber || '').trim(),
+            grade: String(p.grade || '').trim(),
+            name: String(p.name || '').trim(),
+            active: p.active !== false
+          })).filter(p => p.number && p.name);
           sortTeamPlayers('hanashi');
           saveToLocalStorage();
           renderAll();
-          if (!isSilent) {
-            const offCount = state.hanashi.players.filter(pl => String(pl.officialNumber || '').trim() !== '').length;
-            showToast(`スプレッドシートから${state.hanashi.players.length}名を読込（公式戦番号:${offCount}名）`, 'success');
-          }
-        } else {
-          if (!isSilent) showToast('シートに有効なデータがありませんでした', 'error');
+          if (!isSilent) showToast(`スプレッドシートから${state.hanashi.players.length}名を読込`, 'success');
         }
       } catch (err) {
-        console.error(err);
         if (!isSilent) showToast('スプレッドシートの読込に失敗しました', 'error');
       }
     }
 
     async function syncToSpreadsheet() {
       const url = getStoredGasUrl();
-      if (!url) {
-        showToast('先に「⚙️ URL設定」からGASのURLを登録してください', 'error');
-        openGasModal();
-        return;
-      }
-
-      openConfirmModal(
-        'スプレッドシートへ上書き保存',
-        'スプレッドシート内の古いデータはすべて削除され、現在の画面の「葉梨メンバー・コーチ情報」だけが新しく登録されます。よろしいですか？',
-        async () => {
-          showToast('スプレッドシートを更新中...', 'info');
-          try {
-            const isOfficialSave = state.numberMode === 'official';
-            const payload = {
-              action: 'overwrite_master',
-              numberMode: state.numberMode,
-              coach: state.hanashi.coach,
-              acoach: state.hanashi.acoach,
-              players: state.hanashi.players.map(p => {
-                const baseNum = String(p.number || '').trim();
-                const outOff = String(p.officialNumber || '').trim();
-                return {
-                  number: baseNum,
-                  officialNumber: outOff,
-                  grade: String(p.grade || '').trim(),
-                  name: String(p.name || '').trim(),
-                  active: p.active !== false
-                };
-              })
-            };
-
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payload)
-            });
-
-            if (!res.ok) throw new Error('通信エラー');
-            const result = await res.json();
-            if (result.status === 'ok') {
-              saveToLocalStorage();
-              renderAll();
-              showToast(
-                isOfficialSave
-                  ? '公式戦番号（F列）を更新して保存しました！'
-                  : '古いデータを削除し、最新メンバーを保存しました！',
-                'success'
-              );
-            } else {
-              throw new Error(result.message || '保存エラー');
-            }
-          } catch (err) {
-            console.error(err);
-            showToast('スプレッドシートへの保存に失敗しました', 'error');
-          }
+      if (!url) return openGasModal();
+      openConfirmModal('スプレッドシートへ上書き保存', '現在の「葉梨メンバー・コーチ情報」を上書き保存しますか？', async () => {
+        try {
+          const payload = {
+            action: 'overwrite_master',
+            numberMode: state.numberMode,
+            coach: state.hanashi.coach,
+            acoach: state.hanashi.acoach,
+            players: state.hanashi.players
+          };
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+          const result = await res.json();
+          if (result.status === 'ok') showToast('最新メンバーを保存しました！', 'success');
+        } catch (err) {
+          showToast('保存に失敗しました', 'error');
         }
-      );
+      });
     }
 
     const API_KEY_STORAGE_NAME = 'minibasket_gemini_api_key_v1';
-
-    function getStoredApiKey() {
-      try {
-        return (localStorage.getItem(API_KEY_STORAGE_NAME) || '').trim();
-      } catch (e) {
-        return '';
-      }
-    }
-
+    function getStoredApiKey() { try { return (localStorage.getItem(API_KEY_STORAGE_NAME) || '').trim(); } catch (e) { return ''; } }
     function updateApiKeyStatusUI() {
       const key = getStoredApiKey();
       const btn = document.getElementById('header-apikey-btn');
       const statusText = document.getElementById('header-apikey-status');
       const warningBar = document.getElementById('ocr-apikey-warning');
-
       if (key) {
         btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 shrink-0 bg-emerald-950/80 border-emerald-500 text-emerald-300 hover:bg-emerald-900';
         statusText.textContent = 'API済';
@@ -1294,55 +1067,25 @@
         if (warningBar) warningBar.classList.remove('hidden');
       }
     }
-
-    function openApiKeyModal() {
-      const input = document.getElementById('apikey-input');
-      input.type = 'password';
-      document.getElementById('apikey-toggle-vis').textContent = '表示';
-      input.value = getStoredApiKey();
-      document.getElementById('apikey-modal').classList.remove('hidden');
-    }
-
-    function closeApiKeyModal() {
-      document.getElementById('apikey-modal').classList.add('hidden');
-    }
-
+    function openApiKeyModal() { document.getElementById('apikey-input').value = getStoredApiKey(); document.getElementById('apikey-modal').classList.remove('hidden'); }
+    function closeApiKeyModal() { document.getElementById('apikey-modal').classList.add('hidden'); }
     function toggleApiKeyVisibility() {
       const input = document.getElementById('apikey-input');
-      const btn = document.getElementById('apikey-toggle-vis');
-      if (input.type === 'password') {
-        input.type = 'text';
-        btn.textContent = '隠す';
-      } else {
-        input.type = 'password';
-        btn.textContent = '表示';
-      }
+      input.type = input.type === 'password' ? 'text' : 'password';
+      document.getElementById('apikey-toggle-vis').textContent = input.type === 'password' ? '表示' : '隠す';
     }
-
     function saveApiKeyFromModal() {
       const val = document.getElementById('apikey-input').value.trim();
-      if (!val) {
-        showToast('APIキーを入力してください', 'error');
-        return;
-      }
-      try {
-        localStorage.setItem(API_KEY_STORAGE_NAME, val);
-        updateApiKeyStatusUI();
-        closeApiKeyModal();
-        showToast('APIキーをブラウザに保存しました！', 'success');
-      } catch (e) {
-        showToast('保存に失敗しました', 'error');
-      }
+      if (!val) return showToast('APIキーを入力してください', 'error');
+      localStorage.setItem(API_KEY_STORAGE_NAME, val);
+      updateApiKeyStatusUI();
+      closeApiKeyModal();
+      showToast('APIキーを保存しました！', 'success');
     }
-
     function clearSavedApiKey() {
-      try {
-        localStorage.removeItem(API_KEY_STORAGE_NAME);
-        document.getElementById('apikey-input').value = '';
-        updateApiKeyStatusUI();
-        closeApiKeyModal();
-        showToast('保存されていたAPIキーを削除しました', 'info');
-      } catch (e) {}
+      localStorage.removeItem(API_KEY_STORAGE_NAME);
+      updateApiKeyStatusUI();
+      closeApiKeyModal();
     }
 
     const INITIAL_HANASHI_DATA = {
@@ -1377,29 +1120,13 @@
       activeTab: 'setup',
       hanashiColor: 'white',
       numberMode: 'practice',
-      meta: {
-        tournament: '練習試合',
-        date: new Date().toISOString().split('T')[0],
-        venue: '六東',
-        time: ''
-      },
+      meta: { tournament: '練習試合', date: new Date().toISOString().split('T')[0], venue: '六東', time: '' },
       hanashi: JSON.parse(JSON.stringify(INITIAL_HANASHI_DATA)),
-      opponent: {
-        name: "",
-        coach: "",
-        acoach: "",
-        players: []
-      },
+      opponent: { name: "", coach: "", acoach: "", players: [] },
       currentQuarter: 1,
       inputMode: { type: 'score2', value: 2 },
-      onCourt: {
-        white: { 1: [], 2: [], 3: [], 4: [], 5: [] },
-        blue: { 1: [], 2: [], 3: [], 4: [], 5: [] }
-      },
-      participation: {
-        white: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} },
-        blue: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} }
-      },
+      onCourt: { white: { 1: [], 2: [], 3: [], 4: [], 5: [] }, blue: { 1: [], 2: [], 3: [], 4: [], 5: [] } },
+      participation: { white: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} }, blue: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} } },
       events: []
     };
 
@@ -1413,15 +1140,11 @@
       updateApiKeyStatusUI();
       updateGasStatusUI();
       renderAll();
-      if (getStoredGasUrl()) {
-        syncFromSpreadsheet(true);
-      }
+      if (getStoredGasUrl()) syncFromSpreadsheet(true);
     });
 
     function saveToLocalStorage() {
-      try {
-        localStorage.setItem('minibasket_score_state_v6', JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem('minibasket_score_state_v6', JSON.stringify(state)); } catch (e) {}
     }
 
     function loadFromLocalStorage() {
@@ -1430,7 +1153,6 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           state = { ...state, ...parsed };
-          if (!state.numberMode) state.numberMode = 'practice';
           state.inputMode = { type: 'score2', value: 2 };
           document.getElementById('meta-tournament').value = state.meta.tournament || '';
           document.getElementById('meta-date').value = state.meta.date || '';
@@ -1445,29 +1167,16 @@
       } catch (e) {}
     }
 
-    function getTeamBySide(side) {
-      if (side === 'white') {
-        return state.hanashiColor === 'white' ? state.hanashi : state.opponent;
-      } else {
-        return state.hanashiColor === 'blue' ? state.hanashi : state.opponent;
-      }
-    }
+    function getTeamBySide(side) { return side === 'white' ? (state.hanashiColor === 'white' ? state.hanashi : state.opponent) : (state.hanashiColor === 'blue' ? state.hanashi : state.opponent); }
+    function isHanashiSide(side) { return state.hanashiColor === side; }
 
-    function isHanashiSide(side) {
-      return state.hanashiColor === side;
-    }
-function switchTab(tabName) {
+    function switchTab(tabName) {
       state.activeTab = tabName;
       ['setup', 'game', 'sheet'].forEach(t => {
-        const sec = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tabName) {
-          sec.classList.remove('hidden');
-          btn.className = 'flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white shadow';
-        } else {
-          sec.classList.add('hidden');
-          btn.className = 'flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
-        }
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tab-btn-${t}`).className = t === tabName
+          ? 'flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white shadow'
+          : 'flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
       });
       renderAll();
     }
@@ -1476,40 +1185,20 @@ function switchTab(tabName) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
       const bg = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
-      el.className = `${bg} text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg transition-all duration-200 transform -translate-y-2 opacity-0 text-center`;
+      el.className = `${bg} text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg transition-all duration-200 text-center`;
       el.textContent = message;
       container.appendChild(el);
-      requestAnimationFrame(() => {
-        el.classList.remove('-translate-y-2', 'opacity-0');
-      });
-      setTimeout(() => {
-        el.classList.add('opacity-0');
-        setTimeout(() => el.remove(), 200);
-      }, 1700);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 200); }, 1700);
     }
 
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-message').textContent = message;
-      const btn = document.getElementById('modal-confirm-btn');
-      btn.onclick = () => {
-        closeModal();
-        onConfirm();
-      };
+      document.getElementById('modal-confirm-btn').onclick = () => { closeModal(); onConfirm(); };
       document.getElementById('custom-modal').classList.remove('hidden');
     }
-
-    function closeModal() {
-      document.getElementById('custom-modal').classList.add('hidden');
-    }
-
-    function setHanashiColor(color) {
-      state.hanashiColor = color;
-      saveToLocalStorage();
-      renderAll();
-      showToast(`葉梨を「${color === 'white' ? '白（上段）' : '青（下段）'}」にセットしました`, 'success');
-    }
-
+    function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+    function setHanashiColor(color) { state.hanashiColor = color; saveToLocalStorage(); renderAll(); }
     function updateMeta() {
       state.meta.tournament = document.getElementById('meta-tournament').value;
       state.meta.date = document.getElementById('meta-date').value;
@@ -1517,1010 +1206,151 @@ function switchTab(tabName) {
       state.meta.time = document.getElementById('meta-time').value;
       saveToLocalStorage();
     }
-
     function updateTeamCoach(target) {
-      if (target === 'hanashi') {
-        state.hanashi.coach = document.getElementById('hanashi-coach').value;
-        state.hanashi.acoach = document.getElementById('hanashi-acoach').value;
-      } else {
-        state.opponent.coach = document.getElementById('opponent-coach').value;
-        state.opponent.acoach = document.getElementById('opponent-acoach').value;
-      }
+      if (target === 'hanashi') { state.hanashi.coach = document.getElementById('hanashi-coach').value; state.hanashi.acoach = document.getElementById('hanashi-acoach').value; }
+      else { state.opponent.coach = document.getElementById('opponent-coach').value; state.opponent.acoach = document.getElementById('opponent-acoach').value; }
       saveToLocalStorage();
     }
-
-    function updateOpponentName() {
-      state.opponent.name = document.getElementById('opponent-name').value;
-      saveToLocalStorage();
-    }
-
-    function clearOpponentTeamName() {
-      state.opponent.name = '';
-      const el = document.getElementById('opponent-name');
-      if (el) el.value = '';
-      saveToLocalStorage();
-      renderAll();
-      showToast('相手チーム名を削除しました', 'info');
-    }
-
+    function updateOpponentName() { state.opponent.name = document.getElementById('opponent-name').value; saveToLocalStorage(); }
+    function clearOpponentTeamName() { state.opponent.name = ''; document.getElementById('opponent-name').value = ''; saveToLocalStorage(); renderAll(); }
     function clearOpponentAll() {
-      openConfirmModal(
-        '相手チームデータの全クリア',
-        '現在登録されている「相手チーム名・コーチ・選手一覧」をすべて消去して空にしますか？（次の試合の相手を登録する前に便利です）',
-        () => {
-          state.opponent = {
-            name: '',
-            coach: '',
-            acoach: '',
-            players: []
-          };
-          const nEl = document.getElementById('opponent-name');
-          const cEl = document.getElementById('opponent-coach');
-          const acEl = document.getElementById('opponent-acoach');
-          if (nEl) nEl.value = '';
-          if (cEl) cEl.value = '';
-          if (acEl) acEl.value = '';
-          saveToLocalStorage();
-          renderAll();
-          showToast('相手チームのデータをすべてクリアしました', 'success');
-        }
-      );
+      openConfirmModal('相手チームデータの全クリア', '相手チーム情報をすべて消去しますか？', () => {
+        state.opponent = { name: '', coach: '', acoach: '', players: [] };
+        ['opponent-name', 'opponent-coach', 'opponent-acoach'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        saveToLocalStorage(); renderAll();
+      });
     }
-
-    function togglePlayerRosterActive(target, idx) {
-      const p = state[target].players[idx];
-      if (!p) return;
-      p.active = p.active === false ? true : false;
-      saveToLocalStorage();
-      renderSetupTab();
-    }
-
+    function togglePlayerRosterActive(target, idx) { const p = state[target].players[idx]; if (p) { p.active = p.active === false ? true : false; saveToLocalStorage(); renderSetupTab(); } }
     function addPlayer(target) {
-      const numEl = document.getElementById(`${target}-add-num`);
-      const gradeEl = document.getElementById(`${target}-add-grade`);
-      const nameEl = document.getElementById(`${target}-add-name`);
-      const num = numEl.value.trim();
-      const grade = gradeEl.value.trim();
-      const name = nameEl.value.trim();
-
-      if (!num || !name) {
-        showToast('背番号と選手氏名を入力してください', 'error');
-        return;
-      }
-      const team = state[target];
-      if (team.players.some(p => getEffectiveNumber(p) === num || p.number === num)) {
-        showToast(`背番号 #${num} は既に登録されています`, 'error');
-        return;
-      }
-      if (state.numberMode === 'official') {
-        team.players.push({ number: num, officialNumber: num, grade: grade || '', name, active: true });
-      } else {
-        team.players.push({ number: num, officialNumber: '', grade: grade || '', name, active: true });
-      }
+      const num = document.getElementById(`${target}-add-num`).value.trim();
+      const grade = document.getElementById(`${target}-add-grade`).value.trim();
+      const name = document.getElementById(`${target}-add-name`).value.trim();
+      if (!num || !name) return showToast('背番号と選手氏名を入力してください', 'error');
+      state[target].players.push({ number: num, officialNumber: state.numberMode === 'official' ? num : '', grade, name, active: true });
       sortTeamPlayers(target);
-
-      numEl.value = '';
-      gradeEl.value = '';
-      nameEl.value = '';
-      saveToLocalStorage();
-      renderSetupTab();
-      showToast(`#${num} ${name} を追加しました`, 'success');
+      document.getElementById(`${target}-add-num`).value = '';
+      document.getElementById(`${target}-add-grade`).value = '';
+      document.getElementById(`${target}-add-name`).value = '';
+      saveToLocalStorage(); renderSetupTab();
     }
-
     function sortTeamPlayers(target) {
       state[target].players.sort((a, b) => {
-        const gA = Number(a.grade) || 0;
-        const gB = Number(b.grade) || 0;
-        if (gA !== gB) return gB - gA; // 学年降順 (6年 -> 1年)
-        const nA = Number(getEffectiveNumber(a, target));
-        const nB = Number(getEffectiveNumber(b, target));
-        const validA = getEffectiveNumber(a, target) !== '' && !Number.isNaN(nA);
-        const validB = getEffectiveNumber(b, target) !== '' && !Number.isNaN(nB);
-        if (validA && validB) return nA - nB;
-        if (validA) return -1;
-        if (validB) return 1;
-        return Number(a.number) - Number(b.number);
+        const gA = Number(a.grade) || 0, gB = Number(b.grade) || 0;
+        if (gA !== gB) return gB - gA;
+        return Number(getEffectiveNumber(a, target)) - Number(getEffectiveNumber(b, target));
       });
     }
-
+    function removePlayer(target, idx) { state[target].players.splice(idx, 1); saveToLocalStorage(); renderSetupTab(); }
+    function resetHanashiMaster() {
+      openConfirmModal('葉梨マスタのリセット', '初期登録データに戻しますか？', () => {
+        state.hanashi = JSON.parse(JSON.stringify(INITIAL_HANASHI_DATA));
+        sortTeamPlayers('hanashi'); saveToLocalStorage(); renderSetupTab();
+      });
+    }
     function importPlayersFromText() {
       const text = document.getElementById('bulk-text-input').value;
-      if (!text.trim()) {
-        showToast('テキストを入力・貼り付けてください', 'error');
-        return;
-      }
-
-      // 全角数字→半角数字、全角#→半角#に正規化
-      const normalizeNumStr = (s) => s.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/＃/g, '#');
-
-      const lines = text.split(/\r?\n/);
-      let addedCount = 0;
-      let updatedCount = 0;
-      let teamNameSetInThisImport = false;
-
-      lines.forEach(rawLine => {
-        const trimmed = normalizeNumStr(rawLine.trim());
-        if (!trimmed) return;
-
-        // 1. A.コーチ抽出（※「コーチ」より先に判定して吸い込まれるのを防ぐ）
-        if (/^(?:A\.?コーチ|副コーチ|アシスタント)/.test(trimmed)) {
-          let acName = trimmed.replace(/^(?:A\.?コーチ|副コーチ|アシスタント)[\s:：]*/, '').trim();
-          if (/^(?:記載なし|なし|無し|特になし|-|—|ー)$/.test(acName)) {
-            acName = '';
-          }
-          state.opponent.acoach = acName;
-          const acEl = document.getElementById('opponent-acoach');
-          if (acEl) acEl.value = acName;
-          return;
-        }
-
-        // 2. コーチ抽出
-        if (/^(?:コーチ|監督)/.test(trimmed)) {
-          let cName = trimmed.replace(/^(?:コーチ|監督)[\s:：]*/, '').trim();
-          if (/^(?:記載なし|なし|無し|特になし|-|—|ー)$/.test(cName)) {
-            cName = '';
-          }
-          state.opponent.coach = cName;
-          const cEl = document.getElementById('opponent-coach');
-          if (cEl) cEl.value = cName;
-          return;
-        }
-
-        // 3. 選手情報抽出（背番号＋氏名＋学年、または背番号＋氏名）
-        const playerMatch = trimmed.match(/^(?:No\.?\s*)?#?(\d+)[\s:：、,]*([^\d(（\n]+?)[(（]?([1-6])年?[)）]?$/)
-          || trimmed.match(/^(?:No\.?\s*)?#?(\d+)[\s:：、,]+([^\d(（\n]+)$/);
-        if (playerMatch) {
-          const num = playerMatch[1].trim();
-          const rawName = playerMatch[2].replace(/[(（\s]+$/, '').trim();
-          const grade = playerMatch[3] ? playerMatch[3].trim() : '';
-
-          if (rawName) {
-            const existingIdx = state.opponent.players.findIndex(p => String(p.number).trim() === num);
-            if (existingIdx >= 0) {
-              state.opponent.players[existingIdx].name = rawName;
-              if (grade) state.opponent.players[existingIdx].grade = grade;
-              state.opponent.players[existingIdx].active = true;
-              updatedCount++;
-            } else {
-              state.opponent.players.push({
-                number: num,
-                grade,
-                name: rawName,
-                active: true
-              });
-              addedCount++;
-            }
-          }
-          return;
-        }
-
-        // 4. チーム名抽出（選手行・コーチ行以外の最初の行や「チーム：」行）
-        const teamMatch = trimmed.match(/^(?:チーム|チーム名)[\s:：]*(.+)$/);
-        if (teamMatch) {
-          const tName = teamMatch[1].trim();
-          if (tName) {
-            state.opponent.name = tName;
-            teamNameSetInThisImport = true;
-            const nEl = document.getElementById('opponent-name');
-            if (nEl) nEl.value = tName;
-          }
-          return;
-        } else if (!trimmed.includes('#') && !trimmed.includes('年') && trimmed.length >= 2 && !teamNameSetInThisImport) {
-          state.opponent.name = trimmed;
-          teamNameSetInThisImport = true;
-          const nEl = document.getElementById('opponent-name');
-          if (nEl) nEl.value = trimmed;
-          return;
+      if (!text.trim()) return;
+      text.split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        const m = line.match(/^(?:No\.?\s*)?#?(\d+)[\s:：、,]*([^\d(（\n]+?)[(（]?([1-6])年?[)）]?$/);
+        if (m) {
+          state.opponent.players.push({ number: m[1].trim(), grade: m[3] || '', name: m[2].trim(), active: true });
+        } else if (!state.opponent.name) {
+          state.opponent.name = line.replace(/^(?:チーム|チーム名)[\s:：]*/, '').trim();
+          document.getElementById('opponent-name').value = state.opponent.name;
         }
       });
-
-      sortTeamPlayers('opponent');
-      saveToLocalStorage();
-      renderSetupTab();
-
-      const bulkEl = document.getElementById('bulk-text-input');
-      if (bulkEl) bulkEl.value = '';
-      if (addedCount > 0 || updatedCount > 0 || state.opponent.name) {
-        const msgParts = [];
-        if (state.opponent.name) msgParts.push(`チーム「${state.opponent.name}」`);
-        if (addedCount > 0) msgParts.push(`${addedCount}名追加`);
-        if (updatedCount > 0) msgParts.push(`${updatedCount}名更新`);
-        showToast(`${msgParts.join('・')}しました！`, 'success');
-      } else {
-        showToast('情報を読み込めませんでした。書式を確認してください', 'error');
-      }
-    }
-
-    function removePlayer(target, idx) {
-      state[target].players.splice(idx, 1);
-      saveToLocalStorage();
-      renderSetupTab();
-    }
-
-    function resetHanashiMaster() {
-      openConfirmModal('葉梨マスタのリセット', '葉梨のメンバー・コーチを初期登録データに戻しますか？', () => {
-        state.hanashi = JSON.parse(JSON.stringify(INITIAL_HANASHI_DATA));
-        sortTeamPlayers('hanashi');
-        document.getElementById('hanashi-coach').value = state.hanashi.coach;
-        document.getElementById('hanashi-acoach').value = state.hanashi.acoach;
-        saveToLocalStorage();
-        renderSetupTab();
-        showToast('葉梨マスタを初期値に戻しました', 'success');
-      });
-    }
-
-    function resizeImageToBase64(file, maxWidth = 1100) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-            resolve(dataUrl.split(',')[1]);
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      sortTeamPlayers('opponent'); saveToLocalStorage(); renderSetupTab(); document.getElementById('bulk-text-input').value = '';
     }
 
     async function handleOpponentImageUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const apiKey = getStoredApiKey();
-      if (!apiKey) {
-        event.target.value = '';
-        showToast('先に「🔑 APIキー」を設定してください', 'error');
-        openApiKeyModal();
-        return;
-      }
-
-      const loadingEl = document.getElementById('ocr-loading');
-      loadingEl.classList.remove('hidden');
-
-      try {
-        const base64Data = await resizeImageToBase64(file);
-        
-        // スキルと同等の厳格なプロンプトをアプリ内OCRにも搭載
-        const prompt = `あなたはバスケットボールのスコアシート／メンバー表を正確に読み取るOCRアシスタントです。
-【重要なレイアウト規則】
-表の列は基本的に左から「No.（1〜22の通し番号・行番号）」「学年」「選手氏名」「背番号」の順に並んでいます。
-左端の「No.（通し番号・行番号）」は絶対に背番号と混同せず無視し、必ず「背番号」の列にある数字を number として抽出してください。
-
-画像からチーム名、コーチ名、A.コーチ名、選手一覧（背番号、選手名、学年）を抽出し、必ず以下のJSON形式のみを返してください。
-- teamName: チーム名（文字列。不明なら空文字）
-- coach: コーチ名（文字列。不明なら空文字）
-- assistantCoach: アシスタントコーチ名（文字列。複数いる場合は読点「、」で繋ぐ。不明なら空文字）
-- players: 選手の配列。各要素は { "grade": "学年(数字のみ)", "name": "選手氏名", "number": "背番号(数字のみ)" }。`;
-
-        const payload = {
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: prompt },
-                {
-                  inlineData: {
-                    mimeType: "image/jpeg",
-                    data: base64Data
-                  }
-                }
-              ]
-            }
-          ],
-          generationConfig: {
-            thinkingConfig: {
-              thinkingLevel: "LOW"
-            },
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                teamName: { type: "STRING" },
-                coach: { type: "STRING" },
-                assistantCoach: { type: "STRING" },
-                players: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      grade: { type: "STRING" },
-                      name: { type: "STRING" },
-                      number: { type: "STRING" }
-                    },
-                    required: ["grade", "name", "number"]
-                  }
-                }
-              },
-              required: ["teamName", "coach", "assistantCoach", "players"]
-            }
-          }
-        };
-
-        const candidateModels = [
-          'gemini-4-hydrogen',
-          'gemini-3.8-flash',
-          'gemini-2.5-flash'
-        ];
-
-        let response = null;
-        let lastErrorMsg = '読み取りAPIへの接続に失敗しました';
-
-        for (const modelName of candidateModels) {
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-              const reqPayload = (modelName.startsWith('gemini-2.5'))
-                ? { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingBudget: 0 } } }
-                : payload;
-              const res = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(reqPayload)
-              });
-              if (res.ok) {
-                response = res;
-                break;
-              }
-              let errDetail = '';
-              try {
-                const errJson = await res.json();
-                errDetail = errJson?.error?.message || '';
-              } catch (_) {}
-              lastErrorMsg = `${modelName} (${res.status}): ${errDetail || 'APIエラー'}`;
-              // モデルが存在しない(404)場合は次のモデルへ即切替
-              if (res.status === 404) break;
-            } catch (netErr) {
-              lastErrorMsg = `通信エラー (${modelName}): ${netErr.message || netErr}`;
-            }
-            if (attempt === 0) await new Promise(r => setTimeout(r, 700));
-          }
-          if (response) break;
-        }
-
-        if (!response || !response.ok) {
-          throw new Error(lastErrorMsg);
-        }
-
-        const result = await response.json();
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('画像から文字を抽出できませんでした');
-const parsed = JSON.parse(rawText);
-
-        if (parsed.teamName) {
-          state.opponent.name = parsed.teamName;
-          document.getElementById('opponent-name').value = parsed.teamName;
-        }
-        if (parsed.coach !== undefined) {
-          state.opponent.coach = parsed.coach;
-          document.getElementById('opponent-coach').value = parsed.coach;
-        }
-        if (parsed.assistantCoach !== undefined) {
-          state.opponent.acoach = parsed.assistantCoach;
-          document.getElementById('opponent-acoach').value = parsed.assistantCoach;
-        }
-        if (Array.isArray(parsed.players) && parsed.players.length > 0) {
-          state.opponent.players = parsed.players
-            .filter(p => p.name || p.number)
-            .map((p, idx) => ({
-              grade: String(p.grade || '').trim(),
-              name: String(p.name || `選手${idx + 1}`).trim(),
-              number: String(p.number || (idx + 4)).trim(),
-              active: true
-            }));
-        }
-
-        sortTeamPlayers('opponent');
-        saveToLocalStorage();
-        renderSetupTab();
-        showToast(`${state.opponent.players.length}名の選手を読み取りました！`, 'success');
-      } catch (err) {
-        console.error(err);
-        const msg = (err && err.message) ? err.message : '画像の読み取りに失敗しました';
-        showToast(`読取エラー: ${msg}`, 'error');
-      } finally {
-        loadingEl.classList.add('hidden');
-        event.target.value = '';
-      }
+      if (!apiKey) { event.target.value = ''; return openApiKeyModal(); }
+      showToast('AI-OCRはAPIキー設定後に利用できます', 'info');
+      event.target.value = '';
     }
 
     function renderSetupTab() {
-      const btnP = document.getElementById('btn-num-practice');
-      const btnO = document.getElementById('btn-num-official');
-      const btnClearOff = document.getElementById('btn-clear-official');
-      const modeDesc = document.getElementById('num-mode-desc');
-      if (btnP && btnO && modeDesc) {
-        if (state.numberMode === 'official') {
-          btnO.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs';
-          btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-          if (btnClearOff) btnClearOff.classList.remove('hidden');
-          modeDesc.textContent = '公式戦用の背番号を表示中（未設定は「未設定」のまま表示・通常番号は流用しません）';
-        } else {
-          btnP.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white shadow-xs';
-          btnO.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-          if (btnClearOff) btnClearOff.classList.add('hidden');
-          modeDesc.textContent = '普段の練習試合用の背番号を使用します（スプレッドシート連携対象）';
-        }
-      }
-
-      const btnW = document.getElementById('btn-color-white');
-      const btnB = document.getElementById('btn-color-blue');
-      const hBadge = document.getElementById('hanashi-badge');
-      const oBadge = document.getElementById('opponent-badge');
-
-      if (state.hanashiColor === 'white') {
-        btnW.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm border border-slate-300';
-        btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        hBadge.className = 'px-2 py-0.5 text-xs font-bold rounded bg-slate-100 text-slate-800 border border-slate-300';
-        hBadge.textContent = '白（上段）';
-        oBadge.className = 'px-2 py-0.5 text-xs font-bold rounded bg-blue-600 text-white';
-        oBadge.textContent = '青（下段）';
-      } else {
-        btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm';
-        btnW.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        hBadge.className = 'px-2 py-0.5 text-xs font-bold rounded bg-blue-600 text-white';
-        hBadge.textContent = '青（下段）';
-        oBadge.className = 'px-2 py-0.5 text-xs font-bold rounded bg-slate-100 text-slate-800 border border-slate-300';
-        oBadge.textContent = '白（上段）';
-      }
-
-      const hList = document.getElementById('hanashi-player-list');
-      hList.innerHTML = state.hanashi.players.map((p, idx) => {
-        const isActive = p.active !== false;
-        const rawOff = String(p.officialNumber ?? '').trim();
-        const hasOff = rawOff !== '';
-        const isOfficialMode = state.numberMode === 'official';
-        const dispNum = isOfficialMode ? (hasOff ? `#${rawOff}` : '未設定') : `#${String(p.number ?? '').trim()}`;
-        const subInfo = '';
-        return `
-          <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 text-xs ${isActive ? 'hover:bg-slate-50' : 'bg-slate-50 opacity-50'}">
-            <label class="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="togglePlayerRosterActive('hanashi', ${idx})"
-                class="w-4 h-4 rounded accent-orange-500 cursor-pointer shrink-0" />
-              <span class="min-w-[2.4rem] px-1 text-center font-black ${isOfficialMode && hasOff ? 'bg-amber-100 text-amber-900 border border-amber-300' : (isOfficialMode ? 'bg-slate-100 text-slate-400' : 'bg-slate-100 text-slate-800')} py-0.5 rounded shrink-0">${dispNum}</span>
-              <span class="text-slate-400 w-6 shrink-0">${p.grade ? p.grade + '年' : '-'}</span>
-              <span class="font-bold text-slate-800 whitespace-nowrap">${p.name}</span>
-              ${subInfo}
-            </label>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="openEditPlayerModal('hanashi', ${idx})" class="text-slate-600 hover:text-orange-600 bg-slate-100 hover:bg-orange-50 px-1.5 py-0.5 rounded text-[11px] font-bold whitespace-nowrap">✏️編集</button>
-              <button onclick="removePlayer('hanashi', ${idx})" class="text-slate-400 hover:text-red-500 px-1 py-0.5">✕</button>
-            </div>
+      const isOff = state.numberMode === 'official';
+      document.getElementById('btn-num-official').className = isOff ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs' : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+      document.getElementById('btn-num-practice').className = !isOff ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white shadow-xs' : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+      document.getElementById('btn-clear-official').classList.toggle('hidden', !isOff);
+      document.getElementById('hanashi-player-list').innerHTML = state.hanashi.players.map((p, idx) => `
+        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 text-xs">
+          <label class="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${p.active !== false ? 'checked' : ''} onchange="togglePlayerRosterActive('hanashi', ${idx})" class="w-4 h-4 rounded accent-orange-500" />
+            <span class="min-w-[2.4rem] px-1 text-center font-black bg-slate-100 py-0.5 rounded">#${getEffectiveNumber(p, 'hanashi') || '未設定'}</span>
+            <span class="text-slate-400 w-6">${p.grade ? p.grade + '年' : '-'}</span>
+            <span class="font-bold text-slate-800 truncate">${p.name}</span>
+          </label>
+          <button onclick="openEditPlayerModal('hanashi', ${idx})" class="text-slate-600 hover:text-orange-600 bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-bold">✏️編集</button>
+        </div>
+      `).join('');
+      document.getElementById('opponent-player-list').innerHTML = state.opponent.players.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">相手選手を追加してください</p>`
+        : state.opponent.players.map((p, idx) => `
+          <div class="flex items-center justify-between px-3 py-1.5 text-xs">
+            <span class="font-bold">#${p.number} ${p.name}</span>
+            <button onclick="removePlayer('opponent', ${idx})" class="text-slate-400 hover:text-red-500">✕</button>
           </div>
-        `;
-      }).join('');
-
-      const oList = document.getElementById('opponent-player-list');
-      if (state.opponent.players.length === 0) {
-        oList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">上の写真読取またはテキスト一括登録で選手を追加してください</p>`;
-      } else {
-        oList.innerHTML = state.opponent.players.map((p, idx) => {
-          const isActive = p.active !== false;
-          const oppNumStr = String(p.number ?? '').trim();
-          const dispNum = oppNumStr ? `#${oppNumStr}` : '未設定';
-          return `
-            <div class="flex items-center justify-between px-3 py-1.5 text-xs ${isActive ? 'hover:bg-slate-50' : 'bg-slate-50 opacity-50'}">
-              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-                <input type="checkbox" ${isActive ? 'checked' : ''} onchange="togglePlayerRosterActive('opponent', ${idx})"
-                  class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
-                <span class="w-8 text-center font-black bg-blue-50 text-blue-800 py-0.5 rounded shrink-0">${dispNum}</span>
-                <span class="text-slate-400 w-7 shrink-0">${p.grade ? p.grade + '年' : '-'}</span>
-                <span class="font-bold text-slate-800 truncate">${p.name}</span>
-              </label>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="openEditPlayerModal('opponent', ${idx})" class="text-slate-500 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 px-2 py-0.5 rounded text-[11px] font-bold">✏️編集</button>
-                <button onclick="removePlayer('opponent', ${idx})" class="text-slate-400 hover:text-red-500 px-1.5 py-0.5">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+        `).join('');
     }
 
-    function setQuarter(q) {
-      state.currentQuarter = q;
-      resetInputMode(false);
-      saveToLocalStorage();
-      renderGameTab();
-    }
-
-    function setInputMode(type, value) {
-      if (state.inputMode.type === type && state.inputMode.value === value) {
-        resetInputMode();
-        return;
-      }
-      state.inputMode = { type, value };
-      renderGameTab();
-    }
-
-    function resetInputMode(shouldRender = true) {
-      state.inputMode = { type: 'score2', value: 2 };
-      if (shouldRender) renderGameTab();
-    }
+    function setQuarter(q) { state.currentQuarter = q; state.inputMode = { type: 'score2', value: 2 }; saveToLocalStorage(); renderGameTab(); }
+    function setInputMode(type, value) { state.inputMode = (state.inputMode.type === type && state.inputMode.value === value) ? { type: 'score2', value: 2 } : { type, value }; renderGameTab(); }
+    function resetInputMode(shouldRender = true) { state.inputMode = { type: 'score2', value: 2 }; if (shouldRender) renderGameTab(); }
 
     function handlePlayerTap(side, number, name) {
-      const teamName = getTeamBySide(side).name || '対戦相手';
       const mode = state.inputMode;
-      const isHanashi = isHanashiSide(side);
-      const dispLabel = isHanashi && number !== '?' ? `#${number} ${name}` : `#${number}`;
-
-      if (mode.type === 'score2') {
-        state.events.push({
-          id: Date.now() + Math.random(),
-          type: 'score',
-          side,
-          quarter: state.currentQuarter,
-          number,
-          playerName: name,
-          points: 2
-        });
-        saveToLocalStorage();
-        renderGameTab();
-        showToast(`${teamName} ${dispLabel} +2点！`, 'success');
-      } else if (mode.type === 'ft') {
-        state.events.push({
-          id: Date.now() + Math.random(),
-          type: 'score',
-          side,
-          quarter: state.currentQuarter,
-          number,
-          playerName: name,
-          points: 1
-        });
-        resetInputMode(false);
-        saveToLocalStorage();
-        renderGameTab();
-        showToast(`${teamName} ${dispLabel} FT +1点！`, 'success');
-      } else if (mode.type === 'foul') {
-        const foulType = mode.value;
-        if (number !== '?') {
-          const existingFouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === number).length;
-          if (existingFouls >= 5) {
-            showToast(`${dispLabel} は既に5ファウル（退場）です`, 'error');
-            resetInputMode();
-            return;
-          }
-        }
-
-        state.events.push({
-          id: Date.now() + Math.random(),
-          type: 'foul',
-          side,
-          quarter: state.currentQuarter,
-          number,
-          playerName: name,
-          foulType
-        });
-
-        const newCount = number !== '?'
-          ? state.events.filter(e => e.type === 'foul' && e.side === side && e.number === number).length
-          : 0;
-
-        resetInputMode(false);
-        saveToLocalStorage();
-        renderGameTab();
-
-        if (number === '?') {
-          showToast(`${teamName} #? (不明) ファウル(${foulType}) 記録`, 'info');
-        } else {
-          showToast(`${teamName} ${dispLabel} ファウル(${foulType}) [計${newCount}回]`, newCount >= 5 ? 'error' : 'info');
-        }
-      } else if (mode.type === 'violation') {
-        if (!isHanashi) {
-          showToast('バイオレーションは自チーム（葉梨）のみ記録できます', 'error');
-          return;
-        }
-        const vType = mode.value;
-        state.events.push({
-          id: Date.now() + Math.random(),
-          type: 'violation',
-          side,
-          quarter: state.currentQuarter,
-          number,
-          playerName: name,
-          violationType: vType
-        });
-        resetInputMode(false);
-        saveToLocalStorage();
-        renderGameTab();
-        showToast(`${teamName} ${dispLabel} バイオレーション(${vType}) 記録`, 'info');
+      if (mode.type === 'score2') state.events.push({ id: Date.now() + Math.random(), type: 'score', side, quarter: state.currentQuarter, number, playerName: name, points: 2 });
+      else if (mode.type === 'ft') state.events.push({ id: Date.now() + Math.random(), type: 'score', side, quarter: state.currentQuarter, number, playerName: name, points: 1 });
+      else if (mode.type === 'foul') state.events.push({ id: Date.now() + Math.random(), type: 'foul', side, quarter: state.currentQuarter, number, playerName: name, foulType: mode.value });
+      else if (mode.type === 'violation') {
+        if (!isHanashiSide(side)) return showToast('バイオレーションは自チーム（葉梨）のみ記録できます', 'error');
+        state.events.push({ id: Date.now() + Math.random(), type: 'violation', side, quarter: state.currentQuarter, number, playerName: name, violationType: mode.value });
       }
+      resetInputMode(false); saveToLocalStorage(); renderGameTab();
     }
 
-    function openLineupModal(side) {
-      activeLineupModalSide = side;
-      renderLineupModal();
-      document.getElementById('lineup-modal').classList.remove('hidden');
-    }
-
-    function closeLineupModal() {
-      document.getElementById('lineup-modal').classList.add('hidden');
-      renderGameTab();
-    }
-
+    function openLineupModal(side) { activeLineupModalSide = side; renderLineupModal(); document.getElementById('lineup-modal').classList.remove('hidden'); }
+    function closeLineupModal() { document.getElementById('lineup-modal').classList.add('hidden'); renderGameTab(); }
     function toggleCourtPlayerInModal(number) {
-      if (!number) {
-        showToast('背番号が未設定の選手は選択できません', 'error');
-        return;
-      }
-      const side = activeLineupModalSide;
-      const q = state.currentQuarter;
-      const courtArr = state.onCourt[side][q];
-      const partMap = state.participation[side][q];
-      const idx = courtArr.indexOf(number);
-
-      if (idx >= 0) {
-        courtArr.splice(idx, 1);
-      } else {
-        if (courtArr.length >= 5) {
-          showToast('コートに出られるのは5人までです', 'error');
-          return;
-        }
-        courtArr.push(number);
-        const qHasEvents = state.events.some(e => e.quarter === q && (e.type === 'score' || e.type === 'foul'));
-        if (!partMap[number]) {
-          partMap[number] = qHasEvents ? 'sub' : 'start';
-        } else if (partMap[number] === 'start' && qHasEvents) {
-          partMap[number] = 'both';
-        }
-      }
-      saveToLocalStorage();
-      renderLineupModal();
+      const side = activeLineupModalSide, q = state.currentQuarter, arr = state.onCourt[side][q];
+      const idx = arr.indexOf(number);
+      if (idx >= 0) arr.splice(idx, 1);
+      else if (arr.length < 5) { arr.push(number); state.participation[side][q][number] = state.participation[side][q][number] || 'start'; }
+      saveToLocalStorage(); renderLineupModal();
     }
-
-    function copyPrevQuarterLineup() {
-      const side = activeLineupModalSide;
-      const q = state.currentQuarter;
-      if (q <= 1) return;
-      const prevArr = state.onCourt[side][q - 1];
-      if (!prevArr || prevArr.length === 0) return;
-      state.onCourt[side][q] = [...prevArr];
-      prevArr.forEach(num => {
-        if (!state.participation[side][q][num]) {
-          state.participation[side][q][num] = 'start';
-        }
-      });
-      saveToLocalStorage();
-      renderLineupModal();
-      showToast(`${q - 1}Qの5人をコピーしました`, 'success');
-    }
-
-    function clearCurrentCourtLineup() {
-      const side = activeLineupModalSide;
-      const q = state.currentQuarter;
-      state.onCourt[side][q] = [];
-      state.participation[side][q] = {};
-      saveToLocalStorage();
-      renderLineupModal();
-    }
-
-    function setParticipationStatus(number, status, event) {
-      if (event) event.stopPropagation();
-      if (!number) return;
-      const side = activeLineupModalSide;
-      const q = state.currentQuarter;
-      if (status === 'none') {
-        delete state.participation[side][q][number];
-      } else {
-        state.participation[side][q][number] = status;
-      }
-      saveToLocalStorage();
-      renderLineupModal();
-      renderScoresheetTab();
-      const labelMap = { start: 'スタメン(／)', sub: '途中交代(＼)', both: '両方(×)', none: '出場なし(消去)' };
-      showToast(`#${number} の${q === 5 ? 'OT' : q + 'Q'}記録を「${labelMap[status] || status}」に変更しました`, 'info');
-    }
-
+    function copyPrevQuarterLineup() { const side = activeLineupModalSide, q = state.currentQuarter; if (q > 1) { state.onCourt[side][q] = [...state.onCourt[side][q - 1]]; saveToLocalStorage(); renderLineupModal(); } }
+    function clearCurrentCourtLineup() { const side = activeLineupModalSide, q = state.currentQuarter; state.onCourt[side][q] = []; state.participation[side][q] = {}; saveToLocalStorage(); renderLineupModal(); }
+    function setParticipationStatus(number, status, event) { if (event) event.stopPropagation(); const side = activeLineupModalSide, q = state.currentQuarter; if (status === 'none') delete state.participation[side][q][number]; else state.participation[side][q][number] = status; saveToLocalStorage(); renderLineupModal(); renderScoresheetTab(); }
     function renderLineupModal() {
-      const side = activeLineupModalSide;
-      const q = state.currentQuarter;
-      const team = getTeamBySide(side);
-      const courtArr = state.onCourt[side][q];
-      const benchPlayers = team.players.filter(p => p.active !== false);
-
-      document.getElementById('lm-subtitle').textContent = `${q === 5 ? 'OT' : q + 'Q'} 出場メンバー設定・交代`;
+      const side = activeLineupModalSide, q = state.currentQuarter, team = getTeamBySide(side), courtArr = state.onCourt[side][q];
       document.getElementById('lm-title').textContent = `${side === 'white' ? '白' : '青'}：${team.name || 'チーム'}（${courtArr.length} / 5人選択中）`;
-
-      const prevBtn = document.getElementById('lm-copy-prev-btn');
-      if (q > 1 && state.onCourt[side][q - 1].length > 0) {
-        prevBtn.classList.remove('hidden');
-      } else {
-        prevBtn.classList.add('hidden');
-      }
-
-      const grid = document.getElementById('lm-player-grid');
-      if (benchPlayers.length === 0) {
-        grid.innerHTML = `<p class="col-span-3 text-xs text-slate-400 text-center py-6">登録されている選手がいません。「1. チーム・読取」タブから選手を追加してください。</p>`;
-        return;
-      }
-
-      const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
-      grid.innerHTML = benchPlayers.map(p => {
-        const effNum = getEffectiveNumber(p, targetKey);
+      document.getElementById('lm-player-grid').innerHTML = team.players.filter(p => p.active !== false).map(p => {
+        const effNum = getEffectiveNumber(p, isHanashiSide(side) ? 'hanashi' : 'opponent');
         const isOn = courtArr.includes(effNum);
-        const curStatus = state.participation[side][q][effNum] || 'none';
-        const fouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === effNum).length;
-        const playedQs = [1, 2, 3, 4].filter(qn => state.participation[side][qn][effNum]);
-
-        const btnBase = "flex-1 py-1 rounded text-[10px] font-black border transition";
-        const activeStart = curStatus === 'start' ? 'bg-orange-500 text-white border-orange-600 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
-        const activeSub = curStatus === 'sub' ? 'bg-sky-600 text-white border-sky-700 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
-        const activeBoth = curStatus === 'both' ? 'bg-purple-600 text-white border-purple-700 shadow-xs' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-emerald-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
-        const activeNone = curStatus === 'none' ? 'bg-slate-700 text-white border-slate-800' : (isOn ? 'bg-emerald-700/60 text-emerald-50 border-emerald-500/60 hover:bg-red-600' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-red-50 hover:text-red-600');
-
-        return `
-          <div class="p-2 rounded-xl border-2 text-left transition flex flex-col justify-between gap-1.5 ${
-              isOn
-                ? 'bg-emerald-600 text-white border-emerald-700 shadow-md'
-                : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
-            }">
-            <button type="button" onclick="toggleCourtPlayerInModal('${effNum}')" class="w-full text-left flex items-center justify-between">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-sm font-black ${isOn ? 'text-white' : 'text-slate-900'}">#${effNum}</span>
-                  <span class="text-xs font-bold truncate">${p.name}</span>
-                </div>
-                <div class="text-[10px] mt-0.5 ${isOn ? 'text-emerald-100' : 'text-slate-400'}">
-                  出場Q: ${playedQs.length > 0 ? playedQs.map(n => n + 'Q').join(',') : 'なし'}
-                </div>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0 ml-1">
-                ${isOn ? '<span class="text-[10px] font-black bg-white text-emerald-700 px-1.5 py-0.5 rounded">出場中</span>' : ''}
-                ${fouls > 0 ? `<span class="text-[10px] font-black px-1.5 py-0.2 rounded ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
-              </div>
-            </button>
-            <div class="flex gap-1 pt-1 border-t ${isOn ? 'border-emerald-500/70' : 'border-slate-100'}">
-              <button type="button" onclick="setParticipationStatus('${effNum}', 'start', event)" class="${btnBase} ${activeStart}" title="スタメン（／）">／</button>
-              <button type="button" onclick="setParticipationStatus('${effNum}', 'sub', event)" class="${btnBase} ${activeSub}" title="途中交代（＼）">＼</button>
-              <button type="button" onclick="setParticipationStatus('${effNum}', 'both', event)" class="${btnBase} ${activeBoth}" title="両方（×）">×</button>
-              <button type="button" onclick="setParticipationStatus('${effNum}', 'none', event)" class="${btnBase} ${activeNone}" title="斜線を消す">消</button>
-            </div>
-          </div>
-        `;
+        return `<button onclick="toggleCourtPlayerInModal('${effNum}')" class="p-2 rounded-xl border-2 text-left ${isOn ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}">#${effNum} ${p.name}</button>`;
       }).join('');
     }
-function openTimeoutModal(side) {
-      activeTimeoutModalSide = side;
-      const team = getTeamBySide(side);
-      document.getElementById('tm-title').textContent = `${side === 'white' ? '白' : '青'}：${team.name || 'チーム'} タイムアウト`;
-      document.getElementById('timeout-modal').classList.remove('hidden');
-    }
 
-    function closeTimeoutModal() {
-      document.getElementById('timeout-modal').classList.add('hidden');
-    }
+    function openTimeoutModal(side) { activeTimeoutModalSide = side; document.getElementById('timeout-modal').classList.remove('hidden'); }
+    function closeTimeoutModal() { document.getElementById('timeout-modal').classList.add('hidden'); }
+    function confirmTimeout(minuteLabel) { state.events.push({ id: Date.now() + Math.random(), type: 'timeout', side: activeTimeoutModalSide, quarter: state.currentQuarter, minuteLabel }); closeTimeoutModal(); saveToLocalStorage(); renderGameTab(); }
 
-    function confirmTimeout(minuteLabel) {
-      const side = activeTimeoutModalSide;
-      const q = state.currentQuarter;
-      const teamName = getTeamBySide(side).name || 'チーム';
-      state.events.push({
-        id: Date.now() + Math.random(),
-        type: 'timeout',
-        side,
-        quarter: q,
-        minuteLabel
-      });
-      closeTimeoutModal();
-      saveToLocalStorage();
-      renderGameTab();
-      showToast(`${teamName} タイムアウト (${q === 5 ? 'OT' : q + 'Q'}・残り${minuteLabel})`, 'info');
-    }
-
-    function openHistoryModal() {
-      renderHistoryModalList();
-      document.getElementById('history-modal').classList.remove('hidden');
-    }
-
-    function closeHistoryModal() {
-      document.getElementById('history-modal').classList.add('hidden');
-    }
-
-    function updateEventQuarter(eventId, newQuarter) {
-      const ev = state.events.find(e => e.id === eventId);
-      if (!ev) return;
-      ev.quarter = Number(newQuarter);
-      saveToLocalStorage();
-      renderHistoryModalList();
-      renderGameTab();
-      renderScoresheetTab();
-      showToast(`クォーターを ${ev.quarter === 5 ? 'OT' : ev.quarter + 'Q'} に修正しました`, 'success');
-    }
-
-    function updateEventPoints(eventId, newPoints) {
-      const ev = state.events.find(e => e.id === eventId);
-      if (!ev || ev.type !== 'score') return;
-      ev.points = Number(newPoints);
-      saveToLocalStorage();
-      renderHistoryModalList();
-      renderGameTab();
-      renderScoresheetTab();
-      showToast(`得点を +${ev.points}点 に修正しました`, 'success');
-    }
-
-    function updateEventPlayerNumber(eventId, newNumber) {
-      const ev = state.events.find(e => e.id === eventId);
-      if (!ev) return;
-      const team = getTeamBySide(ev.side);
-      const targetKey = isHanashiSide(ev.side) ? 'hanashi' : 'opponent';
-      if (newNumber === '?') {
-        ev.number = '?';
-        ev.playerName = '不明';
-      } else {
-        const found = team.players.find(p => getEffectiveNumber(p, targetKey) === newNumber);
-        ev.number = newNumber;
-        ev.playerName = found ? found.name : `選手#${newNumber}`;
-      }
-      saveToLocalStorage();
-      renderHistoryModalList();
-      renderGameTab();
-      renderScoresheetTab();
-      showToast(`背番号を #${ev.number} (${ev.playerName}) に修正しました`, 'success');
-    }
-
-    function deleteSingleEvent(eventId) {
-      state.events = state.events.filter(e => e.id !== eventId);
-      saveToLocalStorage();
-      renderHistoryModalList();
-      renderGameTab();
-      showToast('選択した記録を削除しました', 'info');
-    }
-
+    function openHistoryModal() { renderHistoryModalList(); document.getElementById('history-modal').classList.remove('hidden'); }
+    function closeHistoryModal() { document.getElementById('history-modal').classList.add('hidden'); }
+    function deleteSingleEvent(id) { state.events = state.events.filter(e => e.id !== id); saveToLocalStorage(); renderHistoryModalList(); renderGameTab(); }
     function renderHistoryModalList() {
-      const listEl = document.getElementById('history-modal-list');
-      if (state.events.length === 0) {
-        listEl.innerHTML = `<p class="text-slate-400 text-center py-6">まだ記録がありません</p>`;
-        return;
-      }
-
-      // 各イベント時点のチーム累計点・スコアボード点数を事前計算
-      let runWhite = 0;
-      let runBlue = 0;
-      const enriched = state.events.map(ev => {
-        const beforeTeamScore = ev.side === 'white' ? runWhite : runBlue;
-        if (ev.type === 'score') {
-          if (ev.side === 'white') runWhite += ev.points;
-          else runBlue += ev.points;
-        }
-        const afterTeamScore = ev.side === 'white' ? runWhite : runBlue;
-        return {
-          ev,
-          beforeTeamScore,
-          afterTeamScore,
-          boardWhite: runWhite,
-          boardBlue: runBlue
-        };
-      });
-
-      const reversed = [...enriched].reverse();
-      listEl.innerHTML = reversed.map(item => {
-        const { ev, beforeTeamScore, afterTeamScore, boardWhite, boardBlue } = item;
-        const team = getTeamBySide(ev.side);
-        const targetKey = isHanashiSide(ev.side) ? 'hanashi' : 'opponent';
-        const sideBadge = ev.side === 'white'
-          ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">白</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px]">青</span>`;
-        const qLabel = ev.quarter === 5 ? 'OT' : `${ev.quarter}Q`;
-        const qColor = (ev.quarter === 1 || ev.quarter === 3) ? 'text-red-600 font-bold' : 'text-slate-800 font-bold';
-        const isUnknown = ev.number === '?';
-
-        if (ev.type === 'timeout') {
-          return `
-            <div class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="${qColor}">[${qLabel}]</span>
-                ${sideBadge}
-                <span class="font-bold text-slate-700">${team.name || 'チーム'}</span>
-                <span class="text-purple-700 font-black">タイムアウト(${ev.minuteLabel || '○'})</span>
-                <span class="text-[10px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">白${boardWhite}-${boardBlue}青</span>
-              </div>
-              <button onclick="deleteSingleEvent(${ev.id})" class="text-slate-400 hover:text-red-600 font-bold px-1.5">削除</button>
-            </div>
-          `;
-        }
-
-        const qOptionsHTML = [1, 2, 3, 4, 5].map(qn =>
-          `<option value="${qn}" ${ev.quarter === qn ? 'selected' : ''}>${qn === 5 ? 'OT' : qn + 'Q'}</option>`
-        ).join('');
-
-        const qSelectHTML = `
-          <select onchange="updateEventQuarter(${ev.id}, this.value)"
-            class="px-1.5 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded-lg ${qColor}" title="クォーター変更">
-            ${qOptionsHTML}
-          </select>
-        `;
-
-        const ptsSelectHTML = ev.type === 'score' ? `
-          <select onchange="updateEventPoints(${ev.id}, this.value)"
-            class="px-1.5 py-0.5 text-[11px] font-black text-emerald-700 bg-white border border-emerald-300 rounded-lg" title="得点変更">
-            <option value="1" ${ev.points === 1 ? 'selected' : ''}>+1点(FT)</option>
-            <option value="2" ${ev.points === 2 ? 'selected' : ''}>+2点</option>
-            <option value="3" ${ev.points === 3 ? 'selected' : ''}>+3点</option>
-          </select>
-        ` : '';
-
-        const actionLabel = ev.type === 'score'
-          ? `${ptsSelectHTML}
-             <span class="text-[11px] font-black text-emerald-900 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">${afterTeamScore}点目 (${beforeTeamScore}→${afterTeamScore})</span>`
-          : ev.type === 'violation'
-            ? `<span class="text-indigo-700 font-black bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded">バイオ(${ev.violationType})</span>`
-            : `<span class="text-amber-700 font-black">ファウル(${ev.foulType})</span>`;
-
-        const boardPill = `<span class="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">白${boardWhite}-${boardBlue}青</span>`;
-
-        const optionsHTML = [
-          `<option value="?" ${ev.number === '?' ? 'selected' : ''}>#? 不明</option>`,
-          ...team.players.map(p => {
-            const en = getEffectiveNumber(p, targetKey);
-            if (!en) return '';
-            return `<option value="${en}" ${String(ev.number) === en ? 'selected' : ''}>#${en} ${p.name}</option>`;
-          }).filter(Boolean)
-        ].join('');
-
-        return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isUnknown ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${qSelectHTML}
-              ${sideBadge}
-              ${actionLabel}
-              ${boardPill}
-              ${isUnknown ? '<span class="text-[10px] font-black bg-amber-500 text-white px-1.5 py-0.5 rounded">要修正</span>' : ''}
-            </div>
-            <div class="flex items-center justify-end gap-1.5">
-              <select onchange="updateEventPlayerNumber(${ev.id}, this.value)"
-                class="px-2 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg">
-                ${optionsHTML}
-              </select>
-              <button onclick="deleteSingleEvent(${ev.id})" class="text-slate-400 hover:text-red-600 font-bold px-1.5">削除</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('history-modal-list').innerHTML = state.events.length === 0
+        ? `<p class="text-slate-400 text-center py-6">まだ記録がありません</p>`
+        : [...state.events].reverse().map(ev => `<div class="flex justify-between px-3 py-2 bg-slate-50 rounded-xl border"><span>${ev.quarter}Q #${ev.number} ${ev.type}</span><button onclick="deleteSingleEvent(${ev.id})" class="text-red-600 font-bold">削除</button></div>`).join('');
     }
-
-    function undoLastAction() {
-      if (state.events.length === 0) {
-        showToast('取り消す操作がありません', 'error');
-        return;
-      }
-      state.events.pop();
-      saveToLocalStorage();
-      renderGameTab();
-      showToast('直前の記録を1つ取り消しました', 'info');
-    }
-
-    function confirmClearGame() {
-      openConfirmModal('試合データのリセット', '現在の得点・ファウル・出場メンバーの記録をすべて消去しますか？', () => {
-        state.events = [];
-        state.onCourt = {
-          white: { 1: [], 2: [], 3: [], 4: [], 5: [] },
-          blue: { 1: [], 2: [], 3: [], 4: [], 5: [] }
-        };
-        state.participation = {
-          white: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} },
-          blue: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} }
-        };
-        resetInputMode(false);
-        state.currentQuarter = 1;
-        saveToLocalStorage();
-        renderAll();
-        showToast('試合データをリセットしました', 'success');
-      });
-    }
+    function undoLastAction() { if (state.events.length) { state.events.pop(); saveToLocalStorage(); renderGameTab(); } }
+    function confirmClearGame() { openConfirmModal('試合データのリセット', 'すべて消去しますか？', () => { state.events = []; saveToLocalStorage(); renderAll(); }); }
 
     function calculateScores() {
       const res = {
@@ -2528,584 +1358,146 @@ function openTimeoutModal(side) {
         blue: { total: 0, q: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, tf: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }
       };
       state.events.forEach(ev => {
-        if (ev.type === 'score') {
-          res[ev.side].total += ev.points;
-          res[ev.side].q[ev.quarter] += ev.points;
-        } else if (ev.type === 'foul') {
-          res[ev.side].tf[ev.quarter] += 1;
-        }
+        if (ev.type === 'score') { res[ev.side].total += ev.points; res[ev.side].q[ev.quarter] += ev.points; }
+        else if (ev.type === 'foul') { res[ev.side].tf[ev.quarter] += 1; }
       });
       return res;
     }
 
     function renderGameTab() {
-      const whiteTeam = getTeamBySide('white');
-      const blueTeam = getTeamBySide('blue');
-      const scores = calculateScores();
-      const q = state.currentQuarter;
-      const isRedQ = (q === 1 || q === 3);
-      const mode = state.inputMode;
-
-      [1, 2, 3, 4, 5].forEach(num => {
-        const btn = document.getElementById(`q-btn-${num}`);
-        if (num === q) {
-          const isRed = (num === 1 || num === 3);
-          btn.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition text-white ${isRed ? 'bg-red-600 shadow' : 'bg-orange-500 shadow'}`;
-        } else {
-          btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-black transition text-slate-300 hover:text-white';
-        }
-      });
-
-      const inkEl = document.getElementById('current-q-ink-indicator');
-      if (isRedQ) {
-        inkEl.className = 'text-[10px] font-black px-2 py-1 rounded bg-red-100 text-red-700 shrink-0';
-        inkEl.textContent = `${q}Q：赤ペン`;
-      } else {
-        inkEl.className = 'text-[10px] font-black px-2 py-1 rounded bg-slate-200 text-slate-800 shrink-0';
-        inkEl.textContent = `${q === 5 ? 'OT' : q + 'Q'}：黒ペン`;
-      }
-
-      const barContainer = document.getElementById('action-bar-container');
-      const bannerEl = document.getElementById('input-mode-banner');
-      const cancelBtn = document.getElementById('cancel-mode-btn');
-
-      ['ft', 'P', 'P1', 'P2', 'U', 'T'].forEach(key => {
-        const b = document.getElementById(`mode-btn-${key}`);
-        if (b) b.classList.remove('ring-4', 'ring-slate-900', 'scale-105');
-      });
-      ['トラベ', 'ダブル', '5秒', '24秒', 'ライン', 'その他'].forEach(vk => {
-        const vb = document.getElementById(`mode-btn-v-${vk}`);
-        if (vb) vb.classList.remove('ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white');
-      });
-
-      if (mode.type === 'score2') {
-        barContainer.className = 'bg-white rounded-2xl shadow-md border-2 border-slate-300 p-2.5 sticky bottom-2 z-30 transition-all';
-        bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex-1';
-        bannerEl.innerHTML = '<span>🏀 通常モード：背番号タップで即【+2点】</span>';
-        cancelBtn.classList.add('hidden');
-      } else if (mode.type === 'ft') {
-        barContainer.className = 'bg-sky-50 rounded-2xl shadow-lg border-2 border-sky-500 p-2.5 sticky bottom-2 z-30 transition-all';
-        bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-white bg-sky-600 px-2.5 py-1 rounded-lg flex-1 animate-pulse';
-        bannerEl.innerHTML = '<span>🎯 FT(+1点)モード：決めた選手の背番号をタップ！</span>';
-        cancelBtn.classList.remove('hidden');
-        document.getElementById('mode-btn-ft')?.classList.add('ring-4', 'ring-slate-900', 'scale-105');
-      } else if (mode.type === 'foul') {
-        barContainer.className = 'bg-orange-50 rounded-2xl shadow-lg border-2 border-orange-500 p-2.5 sticky bottom-2 z-30 transition-all';
-        bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-white bg-orange-600 px-2.5 py-1 rounded-lg flex-1 animate-pulse';
-        bannerEl.innerHTML = `<span>⚠️ ファウル【${mode.value}】モード：ファウルした選手の背番号をタップ！</span>`;
-        cancelBtn.classList.remove('hidden');
-        document.getElementById(`mode-btn-${mode.value}`)?.classList.add('ring-4', 'ring-slate-900', 'scale-105');
-      } else if (mode.type === 'violation') {
-        barContainer.className = 'bg-indigo-50 rounded-2xl shadow-lg border-2 border-indigo-500 p-2.5 sticky bottom-2 z-30 transition-all';
-        bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-white bg-indigo-600 px-2.5 py-1 rounded-lg flex-1 animate-pulse';
-        bannerEl.innerHTML = `<span>メモ【${mode.value}】：葉梨の該当選手（または？不明）をタップ！</span>`;
-        cancelBtn.classList.remove('hidden');
-        const vb = document.getElementById(`mode-btn-v-${mode.value}`);
-        if (vb) vb.classList.add('ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white');
-      }
-
+      const whiteTeam = getTeamBySide('white'), blueTeam = getTeamBySide('blue'), scores = calculateScores(), q = state.currentQuarter;
       document.getElementById('sb-white-name').textContent = whiteTeam.name || '白チーム';
       document.getElementById('sb-blue-name').textContent = blueTeam.name || '青チーム';
       document.getElementById('sb-white-score').textContent = scores.white.total;
       document.getElementById('sb-blue-score').textContent = scores.blue.total;
-
-      const wTfEl = document.getElementById('sb-white-tf');
-      const bTfEl = document.getElementById('sb-blue-tf');
-      wTfEl.textContent = scores.white.tf[q];
-      wTfEl.className = scores.white.tf[q] >= 4 ? 'font-black text-red-600' : 'font-black text-slate-900';
-      bTfEl.textContent = scores.blue.tf[q];
-      bTfEl.className = scores.blue.tf[q] >= 4 ? 'font-black text-red-400' : 'font-black text-white';
-
-      document.getElementById('sb-q-mini').innerHTML = `
-        <span class="text-orange-400">${q === 5 ? 'OT' : q + 'Q'}</span>
-        <span>${scores.white.q[q]}-${scores.blue.q[q]}</span>
-      `;
-
-      document.getElementById('court-white-title').textContent = `白：${whiteTeam.name || '白チーム'}`;
-      document.getElementById('court-blue-title').textContent = `青：${blueTeam.name || '青チーム'}`;
-
       ['white', 'blue'].forEach(side => {
         const team = side === 'white' ? whiteTeam : blueTeam;
-        const isHanashi = isHanashiSide(side);
         const activeNums = state.onCourt[side][q];
-        document.getElementById(`court-${side}-badge`).textContent = `${activeNums.length}/5人`;
-
-        const container = document.getElementById(`court-${side}-players`);
-        const targetKey = isHanashi ? 'hanashi' : 'opponent';
-        const activePlayers = activeNums
-          .map(num => {
-            const found = team.players.find(p => getEffectiveNumber(p, targetKey) === num);
-            return found ? { ...found, _dispNum: getEffectiveNumber(found, targetKey) } : null;
-          })
-          .filter(Boolean);
-
-        let modeRingClass = '';
-        if (mode.type === 'foul') modeRingClass = 'ring-2 ring-orange-400';
-        else if (mode.type === 'ft') modeRingClass = 'ring-2 ring-sky-400';
-
-        if (activePlayers.length === 0) {
-          container.innerHTML = `
-            <div class="flex gap-1.5 items-stretch flex-1 min-h-[56px]">
-              <button onclick="openLineupModal('${side}')"
-                class="flex-1 py-2 px-3 rounded-xl border-2 border-dashed ${
-                  side === 'white'
-                    ? 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700'
-                    : 'border-blue-300 bg-blue-100/50 hover:bg-blue-100 text-blue-900'
-                } font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition">
-                <span>＋ ${q === 5 ? 'OT' : q + 'Q'}の出場5人を選ぶ</span>
-                <span class="text-[10px] font-normal opacity-75">選んだ5人だけが並びます</span>
-              </button>
-              <button onclick="handlePlayerTap('${side}', '?', '不明')"
-                class="w-14 py-1.5 px-1 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 flex flex-col items-center justify-center transition ${modeRingClass}">
-                <span class="text-xl font-black leading-none">？</span>
-                <span class="text-[10px] font-bold mt-0.5">不明</span>
-              </button>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = `
-          <div class="grid grid-cols-6 gap-1.5 flex-1">
-            ${activePlayers.map(p => {
-              const dNum = p._dispNum || getEffectiveNumber(p);
-              const fouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === dNum).length;
-              const pts = state.events
-                .filter(e => e.type === 'score' && e.side === side && e.number === dNum)
-                .reduce((sum, e) => sum + e.points, 0);
-
-              const cardCls = side === 'white'
-                ? 'bg-slate-50 text-slate-900 border-slate-300 hover:bg-emerald-50 active:bg-emerald-500 active:text-white'
-                : 'bg-white text-blue-950 border-blue-300 hover:bg-emerald-50 active:bg-emerald-500 active:text-white';
-
-              const safeName = p.name.replace(/'/g, "\\'");
-
-              if (isHanashi) {
-                return `
-                  <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${cardCls} ${modeRingClass}">
-                    <span class="text-lg sm:text-xl font-black leading-none">#${dNum}</span>
-                    <span class="text-[10px] font-bold leading-tight text-center break-all line-clamp-1 w-full px-0.5">${p.name}</span>
-                    <span class="text-[9px] font-bold text-slate-500">${pts}点</span>
-                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
-                  </button>
-                `;
-              } else {
-                return `
-                  <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${cardCls} ${modeRingClass}">
-                    <span class="text-2xl sm:text-3xl font-black tracking-tighter leading-none">${dNum}</span>
-                    <span class="text-[9px] font-bold text-slate-400">${pts}点</span>
-                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
-                  </button>
-                `;
-              }
-            }).join('')}
-
-            <button onclick="handlePlayerTap('${side}', '?', '不明')"
-              class="py-1.5 px-0.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 transition flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${modeRingClass}">
-              <span class="text-xl sm:text-2xl font-black leading-none">？</span>
-              <span class="text-[10px] font-bold">不明</span>
-            </button>
-          </div>
-        `;
+        const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
+        const activePlayers = activeNums.map(num => team.players.find(p => getEffectiveNumber(p, targetKey) === num)).filter(Boolean);
+        document.getElementById(`court-${side}-players`).innerHTML = activePlayers.length === 0
+          ? `<button onclick="openLineupModal('${side}')" class="flex-1 py-4 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold">＋ ${q}Qの出場5人を選ぶ</button>`
+          : `<div class="grid grid-cols-6 gap-1.5 flex-1">${activePlayers.map(p => {
+              const dNum = getEffectiveNumber(p, targetKey);
+              return `<button onclick="handlePlayerTap('${side}', '${dNum}', '${p.name.replace(/'/g, "\\'")}')" class="py-2 rounded-xl border-2 bg-white font-black">#${dNum}<br><span class="text-[10px]">${p.name}</span></button>`;
+            }).join('')}<button onclick="handlePlayerTap('${side}', '?', '不明')" class="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 font-black">？</button></div>`;
       });
     }
-function renderScoresheetTab() {
-      const whiteTeam = getTeamBySide('white');
-      const blueTeam = getTeamBySide('blue');
-      const scores = calculateScores();
 
+    function renderScoresheetTab() {
+      const whiteTeam = getTeamBySide('white'), blueTeam = getTeamBySide('blue'), scores = calculateScores();
       let dateParts = { y: '2026', m: '', d: '' };
-      if (state.meta.date) {
-        const sp = state.meta.date.split('-');
-        if (sp.length === 3) {
-          dateParts = { y: sp[0], m: Number(sp[1]), d: Number(sp[2]) };
-        }
-      }
+      if (state.meta.date) { const sp = state.meta.date.split('-'); if (sp.length === 3) dateParts = { y: sp[0], m: Number(sp[1]), d: Number(sp[2]) }; }
 
-      const runningMap = { white: {}, blue: {} };
-      ['white', 'blue'].forEach(side => {
-        let cumScore = 0;
-        const sideScoreEvents = state.events.filter(e => e.type === 'score' && e.side === side);
-        sideScoreEvents.forEach((ev, idx) => {
-          cumScore += ev.points;
-          if (cumScore <= 120) {
-            const nextEv = sideScoreEvents[idx + 1];
-            const isQEnd = !nextEv || nextEv.quarter !== ev.quarter;
-            runningMap[side][cumScore] = {
-              quarter: ev.quarter,
-              number: ev.number,
-              isFT: ev.points === 1,
-              isQEnd
-            };
-          }
-        });
-      });
+      document.getElementById('scoresheet-render-area').innerHTML = `
+        <div class="flex items-end justify-between mb-1">
+          <div class="text-base font-black">MINI-BASKETBALL SCORESHEET</div>
+          <div class="text-xs font-bold">${whiteTeam.name || '白'} ${scores.white.total} - ${scores.blue.total} ${blueTeam.name || '青'}</div>
+        </div>
+        <div class="border-2 border-slate-900 p-4 flex-1 flex items-center justify-center text-slate-500 text-sm font-bold">
+          公式スコアシート（1ページ目）プレビュー
+        </div>
+      `;
 
-      const buildRosterTableHTML = (side, team, colorLabel) => {
-        const tos = [1, 2, 3, 4, 5].map(q => {
-          const toEvs = state.events.filter(e => e.type === 'timeout' && e.side === side && e.quarter === q);
-          if (toEvs.length === 0) return '';
-          const colorCls = (q === 1 || q === 3) ? 'text-q-red' : 'text-q-black';
-          return `<span class="${colorCls} font-bold">${toEvs.map(e => e.minuteLabel || '○').join(',')}</span>`;
+const page2El = document.getElementById('scoresheet-page2-render-area');
+      if (page2El) {
+        const vTypes = ['トラベ', 'ダブル', '5秒', '24秒', 'ライン', 'その他'];
+        const qList = [1, 2, 3, 4, 5];
+        const qLabelOf = (qn) => qn === 5 ? 'OT' : `${qn}Q`;
+        const hSide = state.hanashiColor;
+        const oSide = hSide === 'white' ? 'blue' : 'white';
+        const hColorLabel = hSide === 'white' ? '白' : '青';
+        const oColorLabel = oSide === 'white' ? '白' : '青';
+
+        // 1. Q別サマリー＆横棒バー（メイン）
+        const qSummary = qList.map(qn => {
+          const hPts = scores[hSide]?.q?.[qn] ?? state.events.filter(e => e.type === 'score' && e.side === hSide && e.quarter === qn).reduce((s, e) => s + e.points, 0);
+          const oPts = scores[oSide]?.q?.[qn] ?? state.events.filter(e => e.type === 'score' && e.side === oSide && e.quarter === qn).reduce((s, e) => s + e.points, 0);
+          const hTf = scores[hSide]?.tf?.[qn] ?? state.events.filter(e => e.type === 'foul' && e.side === hSide && e.quarter === qn).length;
+          const hViols = state.events.filter(e => e.type === 'violation' && e.side === hSide && e.quarter === qn).length;
+          return { qn, label: qLabelOf(qn), hPts, oPts, hTf, hViols };
         });
 
-        const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
-        // スコアシート出力時も確実に学年順（6年→1年、同学年は背番号順）にソートして描画
-        const benchPlayers = team.players
-          .filter(p => p.active !== false)
-          .sort((a, b) => {
-            const gA = Number(a.grade) || 0;
-            const gB = Number(b.grade) || 0;
-            if (gA !== gB) return gB - gA;
-            return Number(getEffectiveNumber(a, targetKey)) - Number(getEffectiveNumber(b, targetKey));
-          });
+        const maxPts = Math.max(1, ...qSummary.map(x => Math.max(x.hPts, x.oPts)));
+        const maxTfScale = Math.max(5, ...qSummary.map(x => x.hTf));
+        const maxViols = Math.max(1, ...qSummary.map(x => x.hViols));
 
-        let rowsHTML = '';
-        for (let i = 0; i < 22; i++) {
-          const p = benchPlayers[i];
-          const rowNo = i + 1;
-          if (!p) {
-            rowsHTML += `
-              <tr>
-                <td>${rowNo}</td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td>
-                <td></td><td></td><td></td><td></td><td></td>
-              </tr>
-            `;
-            continue;
-          }
+        const buildQuarterSummaryBarsHTML = () => {
+          const rowsHtml = qSummary.map(st => {
+            const hPtsPct = Math.min(100, Math.round((st.hPts / maxPts) * 100));
+            const oPtsPct = Math.min(100, Math.round((st.oPts / maxPts) * 100));
+            const tfPct = Math.min(100, Math.round((st.hTf / maxTfScale) * 100));
+            const violPct = Math.min(100, Math.round((st.hViols / maxViols) * 100));
+            const qCls = (st.qn === 1 || st.qn === 3) ? 'text-red-600' : 'text-slate-900';
+            const tfAlert = st.hTf >= 4;
+            const tfBadgeCls = st.hTf >= 5
+              ? 'bg-red-600 text-white font-black px-1.5 py-0.5 rounded'
+              : (st.hTf >= 4 ? 'bg-amber-100 text-red-700 border border-red-400 font-black px-1.5 py-0.5 rounded' : 'text-amber-800 font-bold');
 
-          const sheetNum = getEffectiveNumber(p, targetKey);
-          const qCells = [1, 2, 3, 4].map(qn => {
-            const pType = state.participation[side][qn][sheetNum];
-            if (!pType) return `<td></td>`;
-            const isRed = (qn === 1 || qn === 3);
-            let cls = '';
-            if (pType === 'start') cls = isRed ? 'slash-start-red' : 'slash-start-black';
-            else if (pType === 'sub') cls = isRed ? 'slash-sub-red' : 'slash-sub-black';
-            else cls = isRed ? 'slash-cross-red' : 'slash-cross-black';
-            return `<td class="${cls}"></td>`;
-          }).join('');
-
-          const pFouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === sheetNum);
-          const fCells = [0, 1, 2, 3, 4].map(fIdx => {
-            const f = pFouls[fIdx];
-            if (!f) return `<td></td>`;
-            if (f.quarter === 1) {
-              return `<td><span class="foul-box-1q">${f.foulType}</span></td>`;
-            }
-            if (f.quarter === 2) {
-              return `<td><span class="foul-box-2q">${f.foulType}</span></td>`;
-            }
-            const cCls = (f.quarter === 3) ? 'text-q-red' : 'text-q-black';
-            return `<td class="${cCls} font-bold">${f.foulType}</td>`;
-          }).join('');
-
-          rowsHTML += `
-            <tr>
-              <td>${rowNo}</td>
-              <td>${p.grade || ''}</td>
-              <td class="text-left pl-1 font-medium truncate max-w-[110px]">${p.name}</td>
-              <td class="font-bold">${sheetNum}</td>
-              ${qCells}
-              ${fCells}
-            </tr>
-          `;
-        }
-
-        const borderColorCls = side === 'white' ? 'border-slate-900' : 'border-red-700';
-
-        return `
-          <div class="border-2 ${borderColorCls} p-1 bg-white">
-            <div class="flex items-center justify-between mb-0.5">
-              <div class="flex items-baseline gap-1.5 pl-1">
-                <span class="text-[8.5px] font-bold">チーム:</span>
-                <span class="text-sm font-black tracking-wide">${team.name || ''}</span>
-                <span class="text-[10px] font-bold">（ ${colorLabel} ）</span>
+            return `
+              <div class="grid grid-cols-12 gap-2 items-center py-1.5 border-b border-slate-200 last:border-b-0 text-[10px]">
+                <div class="col-span-1 font-black text-xs text-center ${qCls}">${st.label}</div>
+                <div class="col-span-5 space-y-1 pr-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-10 text-[9px] font-bold text-slate-600 shrink-0">自 ${st.hPts}</span>
+                    <div class="flex-1 h-2.5 bg-slate-100 rounded-sm overflow-hidden border border-slate-200">
+                      <div class="h-full bg-emerald-500" style="width:${hPtsPct}%"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-10 text-[9px] font-bold text-slate-500 shrink-0">相 ${st.oPts}</span>
+                    <div class="flex-1 h-2.5 bg-slate-100 rounded-sm overflow-hidden border border-slate-200">
+                      <div class="h-full bg-slate-400" style="width:${oPtsPct}%"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-span-3 pr-1">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="text-[9px] font-bold text-slate-600">TF</span>
+                    <span class="${tfBadgeCls}">${st.hTf}/4</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-sm overflow-hidden border ${tfAlert ? 'border-red-400' : 'border-slate-200'}">
+                    <div class="h-full ${st.hTf >= 5 ? 'bg-red-600' : (tfAlert ? 'bg-amber-500' : 'bg-amber-400')}" style="width:${tfPct}%"></div>
+                  </div>
+                </div>
+                <div class="col-span-3">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="text-[9px] font-bold text-slate-600">バイオ</span>
+                    <span class="text-indigo-800 font-black">${st.hViols}回</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-sm overflow-hidden border border-slate-200">
+                    <div class="h-full bg-indigo-600" style="width:${violPct}%"></div>
+                  </div>
+                </div>
               </div>
-              <table class="border-collapse border border-slate-900 text-center" style="width: 105px;">
-                <tr>
-                  <th colspan="5" class="border border-slate-900 text-[7.5px] bg-slate-100 py-0">タイムアウト</th>
-                </tr>
-                <tr>
-                  <th class="border border-slate-900 text-[7.5px] w-1/5">①</th>
-                  <th class="border border-slate-900 text-[7.5px] w-1/5">②</th>
-                  <th class="border border-slate-900 text-[7.5px] w-1/5">③</th>
-                  <th class="border border-slate-900 text-[7.5px] w-1/5">④</th>
-                  <th class="border border-slate-900 text-[7.5px] w-1/5">OT</th>
-                </tr>
-                <tr style="height: 14px;">
-                  <td class="border border-slate-900 text-[8.5px]">${tos[0]}</td>
-                  <td class="border border-slate-900 text-[8.5px]">${tos[1]}</td>
-                  <td class="border border-slate-900 text-[8.5px]">${tos[2]}</td>
-                  <td class="border border-slate-900 text-[8.5px]">${tos[3]}</td>
-                  <td class="border border-slate-900 text-[8.5px]">${tos[4]}</td>
-                </tr>
-              </table>
-            </div>
-            <table class="sheet-table">
-              <thead>
-                <tr>
-                  <th rowspan="2" style="width: 16px;">No.</th>
-                  <th rowspan="2" style="width: 20px;">学年</th>
-                  <th rowspan="2" style="width: 110px;">選手氏名</th>
-                  <th rowspan="2" style="width: 20px;">No.</th>
-                  <th colspan="4">出場時限</th>
-                  <th colspan="5">ファウル</th>
-                </tr>
-                <tr>
-                  <th style="width: 14px;">①</th>
-                  <th style="width: 14px;">②</th>
-                  <th style="width: 14px;">③</th>
-                  <th style="width: 14px;">④</th>
-                  <th style="width: 16px;">1</th>
-                  <th style="width: 16px;">2</th>
-                  <th style="width: 16px;">3</th>
-                  <th style="width: 16px;">4</th>
-                  <th style="width: 16px;">5</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHTML}
-                <tr>
-                  <td colspan="2" class="font-bold text-left pl-1 text-[8px]">コーチ：</td>
-                  <td colspan="2" class="text-left pl-1 font-medium text-[8px]">${team.coach || ''}</td>
-                  <td colspan="4" class="bg-slate-100"></td>
-                  <td></td><td></td><td></td><td></td><td></td>
-                </tr>
-                <tr>
-                  <td colspan="2" class="font-bold text-left pl-1 text-[8px]">A.コーチ：</td>
-                  <td colspan="2" class="text-left pl-1 font-medium truncate max-w-[120px] text-[8px]">${team.acoach || ''}</td>
-                  <td colspan="4" class="bg-slate-100"></td>
-                  <td></td><td></td><td></td><td></td><td></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        `;
-      };
-
-      const buildTeamFoulHTML = (side) => {
-        const tf = scores[side].tf;
-        const makeBox = (q1, q2) => {
-          let rows = '';
-          for (let n = 1; n <= 4; n++) {
-            const c1 = tf[q1] >= n ? 'tf-cross-red' : '';
-            const c2 = tf[q2] >= n ? 'tf-cross-black' : '';
-            rows += `
-              <tr style="height: 15px;">
-                <td class="border border-slate-900 w-1/2 ${c1}">${tf[q1] >= n ? '×' : n}</td>
-                <td class="border border-slate-900 w-1/2 ${c2}">${tf[q2] >= n ? '×' : n}</td>
-              </tr>
             `;
-          }
+          }).join('');
+
           return `
-            <table class="border-collapse border border-slate-900 text-center w-full text-[8.5px] bg-white">
-              <tr>
-                <th class="border border-slate-900 bg-slate-100 py-0">${q1}Q</th>
-                <th class="border border-slate-900 bg-slate-100 py-0">${q2}Q</th>
-              </tr>
-              ${rows}
-            </table>
+            <div class="border-2 ${hSide === 'white' ? 'border-slate-900' : 'border-blue-700'} rounded-lg p-2.5 bg-white mb-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-xs font-black flex items-center gap-1.5">
+                  <span class="w-2 h-3.5 bg-orange-500 rounded-sm inline-block"></span>
+                  1. Q別サマリー＆横棒バー（自チーム：${state.hanashi.name}［${hColorLabel}］ vs 相手：${blueTeam.name || opponent.name || '相手'}［${oColorLabel}］）
+                </h3>
+                <span class="text-[10px] font-bold text-red-600">※TF 4以上で強調</span>
+              </div>
+              <div class="grid grid-cols-12 gap-2 text-[9px] font-bold text-slate-500 pb-1 border-b border-slate-300">
+                <div class="col-span-1 text-center">Q</div>
+                <div class="col-span-5">得点（自 vs 相）</div>
+                <div class="col-span-3">チームファウル</div>
+                <div class="col-span-3">バイオレーション</div>
+              </div>
+              ${rowsHtml}
+            </div>
           `;
         };
 
-        return `
-          <div class="flex flex-col justify-between h-full py-1">
-            <div>
-              <div class="text-[7.5px] font-bold text-center leading-tight mb-0.5">チーム<br>ファウル</div>
-              ${makeBox(1, 2)}
-            </div>
-            <div class="mt-2">
-              ${makeBox(3, 4)}
-            </div>
-          </div>
-        `;
-      };
-
-      const buildRunningScoreColumns = () => {
-        const ranges = [
-          { start: 1, end: 40 },
-          { start: 41, end: 80 },
-          { start: 81, end: 120 }
-        ];
-
-        return ranges.map(range => {
-          let rows = '';
-          for (let num = range.start; num <= range.end; num++) {
-            const wRec = runningMap.white[num];
-            const bRec = runningMap.blue[num];
-
-            let aPlayerCell = '';
-            let aNumCell = `${num}`;
-            let aNumClass = '';
-            if (wRec) {
-              const isRed = (wRec.quarter === 1 || wRec.quarter === 3);
-              aPlayerCell = `<span class="${isRed ? 'text-q-red' : 'text-q-black'} font-bold">${wRec.number}</span>`;
-              if (wRec.isQEnd) {
-                aNumCell = `<span class="${isRed ? 'rs-circle-red' : 'rs-circle-black'}">${num}</span>`;
-                aNumClass = 'rs-q-end-border';
-              } else if (wRec.isFT) {
-                aNumClass = isRed ? 'rs-ft-dot-red' : 'rs-ft-dot-black';
-              } else {
-                aNumClass = isRed ? 'rs-slash-red' : 'rs-slash-black';
-              }
-            }
-
-            let bPlayerCell = '';
-            let bNumCell = `${num}`;
-            let bNumClass = '';
-            if (bRec) {
-              const isRed = (bRec.quarter === 1 || bRec.quarter === 3);
-              bPlayerCell = `<span class="${isRed ? 'text-q-red' : 'text-q-black'} font-bold">${bRec.number}</span>`;
-              if (bRec.isQEnd) {
-                bNumCell = `<span class="${isRed ? 'rs-circle-red' : 'rs-circle-black'}">${num}</span>`;
-                bNumClass = 'rs-q-end-border';
-              } else if (bRec.isFT) {
-                bNumClass = isRed ? 'rs-ft-dot-red' : 'rs-ft-dot-black';
-              } else {
-                bNumClass = isRed ? 'rs-slash-red' : 'rs-slash-black';
-              }
-            }
-
-            rows += `
-              <tr>
-                <td style="width: 22%;">${aPlayerCell}</td>
-                <td style="width: 28%;" class="${aNumClass}">${aNumCell}</td>
-                <td style="width: 28%;" class="${bNumClass}">${bNumCell}</td>
-                <td style="width: 22%;">${bPlayerCell}</td>
-              </tr>
-            `;
-          }
-
-          return `
-            <table class="rs-table">
-              <thead>
-                <tr>
-                  <th colspan="2" class="bg-slate-100 text-[8px] py-0">A(白)</th>
-                  <th colspan="2" class="bg-slate-100 text-[8px] py-0">B(青)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows}
-              </tbody>
-            </table>
-          `;
-        }).join('');
-      };
-
-      const renderArea = document.getElementById('scoresheet-render-area');
-      renderArea.innerHTML = `
-        <div class="flex items-end justify-between mb-0.5">
-          <div>
-            <div class="text-base font-black tracking-wider leading-none">MINI-BASKETBALL SCORESHEET</div>
-            <div class="text-[8px] text-slate-600">Basketball Manual ver.230415 Digital Edition</div>
-          </div>
-          <div class="text-[8px] text-slate-500">1Q/3Q:赤 ／ 2Q/4Q/OT:黒</div>
-        </div>
-
-        <div class="grid grid-cols-12 border-2 border-slate-900 mb-1 bg-white">
-          <div class="col-span-6 border-r-2 border-slate-900 flex flex-col">
-            <div class="flex items-center border-b border-slate-900 px-2 py-0.5">
-              <span class="text-[9px] font-bold w-12">大会名</span>
-              <span class="text-xs font-black flex-1 text-center truncate">${state.meta.tournament || ''}</span>
-            </div>
-            <div class="flex-1 p-1 flex items-center justify-between gap-1">
-              <div class="text-[8.5px] font-bold leading-tight">スコア</div>
-              <div class="flex flex-col items-center">
-                <span class="text-[8.5px] font-bold truncate max-w-[65px]">${whiteTeam.name || '白'}</span>
-                <div class="w-12 h-8 border-2 border-slate-900 flex items-center justify-center text-lg font-black">
-                  ${scores.white.total}
-                </div>
-              </div>
-              <div class="text-[9px] font-bold leading-snug px-1 border-x border-slate-300">
-                <div class="text-q-red flex justify-between gap-2"><span>${scores.white.q[1]}</span><span>-</span><span>${scores.blue.q[1]}</span></div>
-                <div class="text-q-black flex justify-between gap-2"><span>${scores.white.q[2]}</span><span>-</span><span>${scores.blue.q[2]}</span></div>
-                <div class="text-q-red flex justify-between gap-2"><span>${scores.white.q[3]}</span><span>-</span><span>${scores.blue.q[3]}</span></div>
-                <div class="text-q-black flex justify-between gap-2"><span>${scores.white.q[4]}</span><span>-</span><span>${scores.blue.q[4]}</span></div>
-                <div class="text-[7.5px] text-center text-slate-500">（延長 ${scores.white.q[5]}-${scores.blue.q[5]}）</div>
-              </div>
-              <div class="flex flex-col items-center">
-                <span class="text-[8.5px] font-bold truncate max-w-[65px]">${blueTeam.name || '青'}</span>
-                <div class="w-12 h-8 border-2 border-slate-900 flex items-center justify-center text-lg font-black">
-                  ${scores.blue.total}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-span-6 flex flex-col text-[8.5px]">
-            <div class="grid grid-cols-12 border-b border-slate-900">
-              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">日付</div>
-              <div class="col-span-6 border-r border-slate-900 p-0.5 flex items-center justify-center font-bold">
-                ${dateParts.y}年 ${dateParts.m}月 ${dateParts.d}日
-              </div>
-              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">時間</div>
-              <div class="col-span-2 p-0.5 flex items-center justify-center font-bold">${state.meta.time || '：'}</div>
-            </div>
-            <div class="grid grid-cols-12 border-b border-slate-900">
-              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">会場</div>
-              <div class="col-span-6 border-r border-slate-900 p-0.5 flex items-center justify-center font-bold truncate">${state.meta.venue || ''}</div>
-              <div class="col-span-2 border-r border-slate-900 p-0.5 text-[7.5px] flex items-center justify-center">Game</div>
-              <div class="col-span-2 p-0.5"></div>
-            </div>
-            <div class="grid grid-cols-2 border-b border-slate-900 flex-1">
-              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">クルーチーフ:</div>
-              <div class="p-0.5 text-[7.5px]">アンパイア:</div>
-            </div>
-            <div class="grid grid-cols-2 border-b border-slate-900 flex-1">
-              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">スコアラー:</div>
-              <div class="p-0.5 text-[7.5px]">タイマー:</div>
-            </div>
-            <div class="grid grid-cols-2 flex-1">
-              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">A・スコアラー:</div>
-              <div class="p-0.5 text-[7.5px]">ショットクロック:</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-12 gap-1.5 flex-1">
-          <div class="col-span-7 flex flex-col justify-between gap-1">
-            <div class="grid grid-cols-12 gap-1">
-              <div class="col-span-10">
-                ${buildRosterTableHTML('white', whiteTeam, '白')}
-              </div>
-              <div class="col-span-2">
-                ${buildTeamFoulHTML('white')}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-12 gap-1">
-              <div class="col-span-10">
-                ${buildRosterTableHTML('blue', blueTeam, '青')}
-              </div>
-              <div class="col-span-2">
-                ${buildTeamFoulHTML('blue')}
-              </div>
-            </div>
-          </div>
-
-          <div class="col-span-5 border-2 border-slate-900 p-1 bg-white flex flex-col">
-            <div class="text-center font-bold text-[9px] pb-0.5 border-b border-slate-900 mb-0.5">
-              ランニング スコア <span class="tracking-wider">RUNNING SCORE</span>
-            </div>
-            <div class="grid grid-cols-3 gap-0.5 flex-1">
-              ${buildRunningScoreColumns()}
-            </div>
-          </div>
-        </div>
-      `;
-
-      // 2ページ目：バイオレーション振り返りシート
-      const page2El = document.getElementById('scoresheet-page2-render-area');
-      if (page2El) {
-        const vTypes = ['トラベ', 'ダブル', '5秒', '24秒', 'ライン', 'その他'];
-        const buildViolationSection = (side, team, colorLabel) => {
-          const vEvs = state.events.filter(e => e.type === 'violation' && e.side === side);
+        // 2. バイオレーション種類別マトリクス（1Q, 2Q, 3Q, 4Q, OT, 計）
+        const buildViolationMatrixHTML = () => {
+          const vEvs = state.events.filter(e => e.type === 'violation' && e.side === hSide);
           const matrixRows = vTypes.map(vt => {
-            const counts = [1, 2, 3, 4, 5].map(qn => vEvs.filter(e => e.violationType === vt && e.quarter === qn).length);
+            const counts = qList.map(qn => vEvs.filter(e => e.violationType === vt && e.quarter === qn).length);
             const total = counts.reduce((a, b) => a + b, 0);
             return `
               <tr>
@@ -3120,28 +1512,15 @@ function renderScoresheetTab() {
             `;
           }).join('');
 
-          const logRows = vEvs.length === 0
-            ? `<tr><td colspan="4" class="border border-slate-300 px-2 py-3 text-center text-slate-400">記録なし</td></tr>`
-            : vEvs.map(e => {
-                const qL = e.quarter === 5 ? 'OT' : `${e.quarter}Q`;
-                const qCls = (e.quarter === 1 || e.quarter === 3) ? 'text-red-600 font-bold' : 'text-slate-900 font-bold';
-                return `
-                  <tr>
-                    <td class="border border-slate-300 px-2 py-1 text-center ${qCls}">${qL}</td>
-                    <td class="border border-slate-300 px-2 py-1 text-center font-bold">#${e.number}</td>
-                    <td class="border border-slate-300 px-2 py-1">${e.playerName || ''}</td>
-                    <td class="border border-slate-300 px-2 py-1 font-bold text-indigo-800">${e.violationType}</td>
-                  </tr>
-                `;
-              }).join('');
+          const qTotals = qList.map(qn => vEvs.filter(e => e.quarter === qn).length);
 
           return `
-            <div class="border-2 ${side === 'white' ? 'border-slate-900' : 'border-blue-700'} rounded-lg p-3 bg-white">
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-sm font-black">${team.name || 'チーム'}（${colorLabel}）</h3>
-                <span class="text-xs font-bold bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded">合計 ${vEvs.length} 回</span>
+            <div class="border-2 ${hSide === 'white' ? 'border-slate-900' : 'border-blue-700'} rounded-lg p-2.5 bg-white mb-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-xs font-black">2. バイオレーション種類別マトリクス（${state.hanashi.name}・${hColorLabel}）</h3>
+                <span class="text-[10px] font-bold bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded">合計 ${vEvs.length} 回</span>
               </div>
-              <table class="w-full border-collapse text-[11px] mb-3">
+              <table class="w-full border-collapse text-[10px]">
                 <thead>
                   <tr class="bg-slate-100">
                     <th class="border border-slate-800 px-2 py-1 text-left w-24">種類</th>
@@ -3153,81 +1532,128 @@ function renderScoresheetTab() {
                     <th class="border border-slate-800 px-2 py-1 bg-indigo-50">計</th>
                   </tr>
                 </thead>
-                <tbody>${matrixRows}</tbody>
+                <tbody>
+                  ${matrixRows}
+                  <tr class="bg-slate-100 font-black">
+                    <td class="border border-slate-800 px-2 py-1 text-left">Q合計</td>
+                    <td class="border border-slate-800 px-1 py-1 text-center text-red-600">${qTotals[0]}</td>
+                    <td class="border border-slate-800 px-1 py-1 text-center">${qTotals[1]}</td>
+                    <td class="border border-slate-800 px-1 py-1 text-center text-red-600">${qTotals[2]}</td>
+                    <td class="border border-slate-800 px-1 py-1 text-center">${qTotals[3]}</td>
+                    <td class="border border-slate-800 px-1 py-1 text-center">${qTotals[4]}</td>
+                    <td class="border border-slate-800 px-2 py-1 text-center bg-indigo-100">${vEvs.length}</td>
+                  </tr>
+                </tbody>
               </table>
-              <div class="text-[11px] font-bold text-slate-700 mb-1">詳細ログ（Q・選手・種類）</div>
-              <table class="w-full border-collapse text-[11px]">
+            </div>
+          `;
+        };
+
+        // 3. 選手別コンパクト集計（出場Q数／得点／ファウル／バイオレーション）
+        const buildPlayerSummaryHTML = () => {
+          const roster = state.hanashi.players.filter(p => p.active !== false);
+          const playerMap = new Map();
+
+          roster.forEach(p => {
+            const num = getEffectiveNumber(p, 'hanashi') || String(p.number || '');
+            playerMap.set(num, { number: num, name: p.name, qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
+          });
+
+          qList.forEach(qn => {
+            const part = state.participation?.[hSide]?.[qn] || {};
+            Object.keys(part).forEach(num => {
+              if (!playerMap.has(num)) {
+                playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
+              }
+              playerMap.get(num).qPlayed.add(qn);
+            });
+            const court = state.onCourt?.[hSide]?.[qn] || [];
+            court.forEach(num => {
+              if (!playerMap.has(num)) {
+                playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
+              }
+              playerMap.get(num).qPlayed.add(qn);
+            });
+          });
+
+          state.events.filter(e => e.side === hSide).forEach(ev => {
+            const num = String(ev.number || '');
+            if (!playerMap.has(num)) {
+              playerMap.set(num, { number: num, name: ev.playerName || '不明', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
+            }
+            const entry = playerMap.get(num);
+            if (ev.playerName && entry.name === '未登録') entry.name = ev.playerName;
+            if (ev.type === 'score') { entry.pts += ev.points || 0; entry.qPlayed.add(ev.quarter); }
+            else if (ev.type === 'foul') { entry.fouls += 1; entry.qPlayed.add(ev.quarter); }
+            else if (ev.type === 'violation') { entry.viols += 1; entry.qPlayed.add(ev.quarter); }
+          });
+
+          const rows = Array.from(playerMap.values())
+            .filter(r => r.qPlayed.size > 0 || r.pts > 0 || r.fouls > 0 || r.viols > 0)
+            .sort((a, b) => (Number(a.number) || 999) - (Number(b.number) || 999));
+
+          const bodyHtml = rows.length === 0
+            ? `<tr><td colspan="5" class="border border-slate-300 px-2 py-2 text-center text-slate-400">出場・記録データなし</td></tr>`
+            : rows.map(r => `
+                <tr>
+                  <td class="border border-slate-300 px-2 py-0.5 font-black text-center">#${r.number}</td>
+                  <td class="border border-slate-300 px-2 py-0.5 font-bold">${r.name}</td>
+                  <td class="border border-slate-300 px-2 py-0.5 text-center">${r.qPlayed.size}Q</td>
+                  <td class="border border-slate-300 px-2 py-0.5 text-center font-bold text-emerald-700">${r.pts}</td>
+                  <td class="border border-slate-300 px-2 py-0.5 text-center font-bold ${r.fouls >= 4 ? 'text-red-600' : 'text-amber-700'}">${r.fouls}</td>
+                  <td class="border border-slate-300 px-2 py-0.5 text-center font-bold text-indigo-700">${r.viols}</td>
+                </tr>
+              `).join('');
+
+          return `
+            <div class="border-2 ${hSide === 'white' ? 'border-slate-900' : 'border-blue-700'} rounded-lg p-2.5 bg-white">
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-xs font-black">3. 選手別コンパクト集計（出場Q数／得点／ファウル／バイオ）</h3>
+                <span class="text-[10px] text-slate-500">対象 ${rows.length} 名</span>
+              </div>
+              <table class="w-full border-collapse text-[10px]">
                 <thead>
-                  <tr class="bg-slate-50">
-                    <th class="border border-slate-300 px-2 py-1 w-12">Q</th>
-                    <th class="border border-slate-300 px-2 py-1 w-16">背番号</th>
-                    <th class="border border-slate-300 px-2 py-1 text-left">選手名</th>
-                    <th class="border border-slate-300 px-2 py-1 text-left w-24">種類</th>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-800 px-2 py-1 w-14">背番号</th>
+                    <th class="border border-slate-800 px-2 py-1 text-left">選手名</th>
+                    <th class="border border-slate-800 px-2 py-1 w-16">出場Q</th>
+                    <th class="border border-slate-800 px-2 py-1 w-14">得点</th>
+                    <th class="border border-slate-800 px-2 py-1 w-16">ファウル</th>
+                    <th class="border border-slate-800 px-2 py-1 w-16">バイオ</th>
                   </tr>
                 </thead>
-                <tbody>${logRows}</tbody>
+                <tbody>${bodyHtml}</tbody>
               </table>
             </div>
           `;
         };
 
         page2El.innerHTML = `
-          <div class="border-b-2 border-slate-900 pb-2 mb-4 flex items-end justify-between">
+          <div class="border-b-2 border-slate-900 pb-1.5 mb-3 flex items-end justify-between">
             <div>
-              <div class="text-lg font-black tracking-wide">試合振り返りシート（バイオレーション記録）</div>
-              <div class="text-xs text-slate-600 mt-0.5">${dateParts.y}年${dateParts.m}月${dateParts.d}日 ／ ${state.meta.tournament || ''} ／ 会場: ${state.meta.venue || ''}</div>
+              <div class="text-base font-black tracking-wide">試合振り返りシート（2ページ目）</div>
+              <div class="text-[11px] text-slate-600">${dateParts.y}年${dateParts.m}月${dateParts.d}日 ／ ${state.meta.tournament || ''} ／ 会場: ${state.meta.venue || ''}</div>
             </div>
             <div class="text-right">
               <div class="text-sm font-black">${whiteTeam.name || '白'} ${scores.white.total} - ${scores.blue.total} ${blueTeam.name || '青'}</div>
-              <div class="text-[10px] text-slate-500">2ページ目（チーム振り返り用メモ・公式提出不要）</div>
+              <div class="text-[10px] text-slate-500">チーム振り返り用（A4縦1枚）</div>
             </div>
           </div>
-          <div class="space-y-4">
-            ${buildViolationSection(state.hanashiColor, state.hanashi, state.hanashiColor === 'white' ? '白' : '青')}
-          </div>
+          ${buildQuarterSummaryBarsHTML()}
+          ${buildViolationMatrixHTML()}
+          ${buildPlayerSummaryHTML()}
         `;
       }
     }
 
-
     function printScoresheetWithTitle() {
-      const originalTitle = document.title;
-      const rawDate = (state.meta && state.meta.date) ? state.meta.date : new Date().toISOString().split('T')[0];
-      const dateStr = rawDate.replace(/-/g, '');
-      const oppName = (state.opponent && state.opponent.name ? state.opponent.name : '').trim()
-        .replace(/[\\/:*?"<>|\s]+/g, '_');
-      const filename = oppName ? `${dateStr}_${oppName}` : `${dateStr}_葉梨スコア表`;
-
       const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
-      if (!includePage2) {
-        document.documentElement.classList.add('print-single-page');
-        document.body.classList.add('print-single-page');
-      } else {
-        document.documentElement.classList.remove('print-single-page');
-        document.body.classList.remove('print-single-page');
-      }
-
-      document.title = filename;
-
-      const restoreTitle = () => {
-        document.title = originalTitle;
-        document.documentElement.classList.remove('print-single-page');
-        document.body.classList.remove('print-single-page');
-        window.removeEventListener('afterprint', restoreTitle);
-      };
-      window.addEventListener('afterprint', restoreTitle);
-
-      // 念のためタイトル反映を待ってから印刷ダイアログを開く
-      setTimeout(() => {
-        window.print();
-      }, 50);
+      document.documentElement.classList.toggle('print-single-page', !includePage2);
+      document.body.classList.toggle('print-single-page', !includePage2);
+      setTimeout(() => { window.print(); }, 50);
     }
 
-    function renderAll() {
-      renderSetupTab();
-      renderGameTab();
-      renderScoresheetTab();
-    }
+    function renderAll() { renderSetupTab(); renderGameTab(); renderScoresheetTab(); }
   </script>
 </body>
 </html>
