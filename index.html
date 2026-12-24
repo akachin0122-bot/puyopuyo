@@ -621,7 +621,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1">
-        <div id="panel-white" class="bg-white rounded-2xl border-2 border-slate-300 p-2.5 shadow-sm flex flex-col justify-between transition-colors">
+        <div id="panel-white" class="bg-white rounded-2xl border-2 border-slate-300 p-2.5 shadow-sm flex flex-col transition-colors">
           <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-slate-100">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-slate-800 shrink-0"></span>
@@ -637,10 +637,10 @@
               </button>
             </div>
           </div>
-          <div id="court-white-players" class="my-auto py-1"></div>
+          <div id="court-white-players" class="my-0 py-0.5"></div>
         </div>
 
-        <div id="panel-blue" class="bg-blue-50/70 rounded-2xl border-2 border-blue-400 p-2.5 shadow-sm flex flex-col justify-between transition-colors">
+        <div id="panel-blue" class="bg-blue-50/70 rounded-2xl border-2 border-blue-400 p-2.5 shadow-sm flex flex-col transition-colors">
           <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-blue-200/70">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
@@ -656,7 +656,7 @@
               </button>
             </div>
           </div>
-          <div id="court-blue-players" class="my-auto py-1"></div>
+          <div id="court-blue-players" class="my-0 py-0.5"></div>
         </div>
       </div>
 
@@ -700,29 +700,30 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-6 gap-1 mt-1.5 pt-1.5 border-t border-slate-200">
+        <!-- バイオレーションボタン（3列×2段で大きく押しやすく） -->
+        <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2 border-t border-slate-200">
           <button onclick="setInputMode('violation', 'トラベ')" id="mode-btn-v-トラベ"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             トラベ
           </button>
           <button onclick="setInputMode('violation', 'ダブル')" id="mode-btn-v-ダブル"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             ダブル
           </button>
           <button onclick="setInputMode('violation', '5秒')" id="mode-btn-v-5秒"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             5秒
           </button>
           <button onclick="setInputMode('violation', '24秒')" id="mode-btn-v-24秒"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             24秒
           </button>
           <button onclick="setInputMode('violation', 'ライン')" id="mode-btn-v-ライン"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             ライン
           </button>
           <button onclick="setInputMode('violation', 'その他')" id="mode-btn-v-その他"
-            class="py-1.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-lg font-bold text-[10px] sm:text-xs leading-tight transition">
+            class="py-3 sm:py-3.5 bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 border border-slate-300 rounded-xl font-black text-sm leading-tight transition shadow-xs">
             その他
           </button>
         </div>
@@ -2681,19 +2682,19 @@ function openTimeoutModal(side) {
               if (isHanashi) {
                 return `
                   <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-2 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-between min-h-[76px] ${cardCls} ${modeRingClass}">
-                    <span class="text-base sm:text-lg font-black leading-none">#${dNum}</span>
-                    <span class="text-[11px] font-bold leading-tight text-center break-all line-clamp-2 w-full px-0.5 mt-1">${p.name}</span>
-                    <span class="text-[9px] mt-0.5 font-bold text-slate-500">${pts}点</span>
+                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-between min-h-[56px] ${cardCls} ${modeRingClass}">
+                    <span class="text-sm sm:text-base font-black leading-none">#${dNum}</span>
+                    <span class="text-[10px] font-bold leading-tight text-center break-all line-clamp-2 w-full px-0.5 mt-0.5">${p.name}</span>
+                    <span class="text-[9px] font-bold text-slate-500">${pts}点</span>
                     ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1 py-0.2 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
                   </button>
                 `;
               } else {
                 return `
                   <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-2 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center min-h-[76px] ${cardCls} ${modeRingClass}">
-                    <span class="text-2xl sm:text-3xl font-black tracking-tighter leading-none">${dNum}</span>
-                    <span class="text-[9px] mt-1.5 font-bold text-slate-400">${pts}点</span>
+                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center min-h-[56px] ${cardCls} ${modeRingClass}">
+                    <span class="text-xl sm:text-2xl font-black tracking-tighter leading-none">${dNum}</span>
+                    <span class="text-[9px] mt-0.5 font-bold text-slate-400">${pts}点</span>
                     ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1 py-0.2 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
                   </button>
                 `;
@@ -2701,9 +2702,9 @@ function openTimeoutModal(side) {
             }).join('')}
 
             <button onclick="handlePlayerTap('${side}', '?', '不明')"
-              class="py-2 px-0.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 transition flex flex-col items-center justify-center min-h-[76px] ${modeRingClass}">
-              <span class="text-xl sm:text-2xl font-black leading-none">？</span>
-              <span class="text-[10px] font-bold mt-1.5">不明</span>
+              class="py-1.5 px-0.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 transition flex flex-col items-center justify-center min-h-[56px] ${modeRingClass}">
+              <span class="text-lg sm:text-xl font-black leading-none">？</span>
+              <span class="text-[10px] font-bold mt-0.5">不明</span>
             </button>
           </div>
         `;
