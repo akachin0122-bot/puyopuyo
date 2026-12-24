@@ -1948,11 +1948,39 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
         `;
       }
     }
+    function buildScoresheetFilename() {
+      const sanitize = (str) => String(str || '')
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .replace(/\s+/g, '_');
+
+      const rawDate = (state.meta?.date || new Date().toISOString().split('T')[0]).trim();
+      const dateStr = rawDate.replace(/-/g, '') || '日付未設定';
+
+      const oppName = sanitize(state.opponent?.name || '');
+      const whiteName = sanitize(getTeamBySide('white')?.name || '');
+      const blueName = sanitize(getTeamBySide('blue')?.name || '');
+      const opponentLabel = oppName || (state.hanashiColor === 'white' ? blueName : whiteName) || '対戦相手未設定';
+
+      return `${dateStr}_vs_${opponentLabel}_スコアシート`;
+    }
+
     function printScoresheetWithTitle() {
       const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
+      const originalTitle = document.title;
+      const filename = buildScoresheetFilename();
+      document.title = filename;
       document.documentElement.classList.toggle('print-single-page', !includePage2);
       document.body.classList.toggle('print-single-page', !includePage2);
-      setTimeout(() => { window.print(); }, 50);
+      const restoreTitle = () => {
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => { document.title = originalTitle; }, 1500);
+      }, 50);
     }
 
     function renderAll() { renderSetupTab(); renderGameTab(); renderScoresheetTab(); }
