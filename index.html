@@ -673,30 +673,31 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-6 gap-1.5">
+        <!-- +1点(FT)・ファウルボタン（3列×2段で大きくタップしやすく） -->
+        <div class="grid grid-cols-3 gap-1.5">
           <button onclick="setInputMode('ft', 1)" id="mode-btn-ft"
-            class="py-2 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            +1点<br><span class="text-[9px] font-normal">FT(1本)</span>
+            class="py-3.5 sm:py-4 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            +1点<br><span class="text-[11px] font-bold opacity-90">FT(1本)</span>
           </button>
           <button onclick="setInputMode('foul', 'P')" id="mode-btn-P"
-            class="py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            P<br><span class="text-[9px] font-normal">通常F</span>
+            class="py-3.5 sm:py-4 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            P<br><span class="text-[11px] font-bold opacity-90">通常F</span>
           </button>
           <button onclick="setInputMode('foul', 'P1')" id="mode-btn-P1"
-            class="py-2 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            P1<br><span class="text-[9px] font-normal">バスカン</span>
+            class="py-3.5 sm:py-4 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            P1<br><span class="text-[11px] font-bold opacity-90">バスカン</span>
           </button>
           <button onclick="setInputMode('foul', 'P2')" id="mode-btn-P2"
-            class="py-2 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            P2<br><span class="text-[9px] font-normal">FT2本</span>
+            class="py-3.5 sm:py-4 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            P2<br><span class="text-[11px] font-bold opacity-90">FT2本</span>
           </button>
           <button onclick="setInputMode('foul', 'U')" id="mode-btn-U"
-            class="py-2 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            U<br><span class="text-[9px] font-normal">アンスポ</span>
+            class="py-3.5 sm:py-4 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            U<br><span class="text-[11px] font-bold opacity-90">アンスポ</span>
           </button>
           <button onclick="setInputMode('foul', 'T')" id="mode-btn-T"
-            class="py-2 bg-purple-700 hover:bg-purple-800 active:scale-95 text-white rounded-xl font-black text-xs shadow-sm leading-tight transition">
-            T<br><span class="text-[9px] font-normal">テクニカル</span>
+            class="py-3.5 sm:py-4 bg-purple-700 hover:bg-purple-800 active:scale-95 text-white rounded-xl font-black text-base shadow-sm leading-tight transition">
+            T<br><span class="text-[11px] font-bold opacity-90">テクニカル</span>
           </button>
         </div>
 
@@ -2644,20 +2645,20 @@ function openTimeoutModal(side) {
 
         if (activePlayers.length === 0) {
           container.innerHTML = `
-            <div class="flex gap-1.5 items-stretch flex-1 min-h-[84px]">
+            <div class="flex gap-1.5 items-stretch flex-1 min-h-[56px]">
               <button onclick="openLineupModal('${side}')"
-                class="flex-1 py-4 px-3 rounded-xl border-2 border-dashed ${
+                class="flex-1 py-2 px-3 rounded-xl border-2 border-dashed ${
                   side === 'white'
                     ? 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700'
                     : 'border-blue-300 bg-blue-100/50 hover:bg-blue-100 text-blue-900'
-                } font-bold text-sm flex flex-col items-center justify-center gap-1 transition">
+                } font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition">
                 <span>＋ ${q === 5 ? 'OT' : q + 'Q'}の出場5人を選ぶ</span>
-                <span class="text-[11px] font-normal opacity-75">選んだ5人だけが並びます</span>
+                <span class="text-[10px] font-normal opacity-75">選んだ5人だけが並びます</span>
               </button>
               <button onclick="handlePlayerTap('${side}', '?', '不明')"
-                class="w-16 py-2 px-1 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 flex flex-col items-center justify-center transition ${modeRingClass}">
-                <span class="text-2xl font-black leading-none">？</span>
-                <span class="text-[11px] font-bold mt-1">不明</span>
+                class="w-14 py-1.5 px-1 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 flex flex-col items-center justify-center transition ${modeRingClass}">
+                <span class="text-xl font-black leading-none">？</span>
+                <span class="text-[10px] font-bold mt-0.5">不明</span>
               </button>
             </div>
           `;
@@ -2682,29 +2683,29 @@ function openTimeoutModal(side) {
               if (isHanashi) {
                 return `
                   <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-2 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-1 min-h-[84px] h-full ${cardCls} ${modeRingClass}">
-                    <span class="text-xl sm:text-2xl font-black leading-none">#${dNum}</span>
-                    <span class="text-[11px] font-bold leading-tight text-center break-all line-clamp-2 w-full px-0.5">${p.name}</span>
-                    <span class="text-[10px] font-bold text-slate-500">${pts}点</span>
-                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
+                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${cardCls} ${modeRingClass}">
+                    <span class="text-lg sm:text-xl font-black leading-none">#${dNum}</span>
+                    <span class="text-[10px] font-bold leading-tight text-center break-all line-clamp-1 w-full px-0.5">${p.name}</span>
+                    <span class="text-[9px] font-bold text-slate-500">${pts}点</span>
+                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
                   </button>
                 `;
               } else {
                 return `
                   <button onclick="handlePlayerTap('${side}', '${dNum}', '${safeName}')"
-                    class="relative py-2 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-1.5 min-h-[84px] h-full ${cardCls} ${modeRingClass}">
-                    <span class="text-3xl sm:text-4xl font-black tracking-tighter leading-none">${dNum}</span>
-                    <span class="text-[11px] font-bold text-slate-400">${pts}点</span>
-                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
+                    class="relative py-1.5 px-0.5 rounded-xl border-2 transition active:scale-95 flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${cardCls} ${modeRingClass}">
+                    <span class="text-2xl sm:text-3xl font-black tracking-tighter leading-none">${dNum}</span>
+                    <span class="text-[9px] font-bold text-slate-400">${pts}点</span>
+                    ${fouls > 0 ? `<span class="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-xs ${fouls >= 5 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-900'}">F${fouls}</span>` : ''}
                   </button>
                 `;
               }
             }).join('')}
 
             <button onclick="handlePlayerTap('${side}', '?', '不明')"
-              class="py-2 px-0.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 transition flex flex-col items-center justify-center gap-1 min-h-[84px] h-full ${modeRingClass}">
-              <span class="text-2xl sm:text-3xl font-black leading-none">？</span>
-              <span class="text-[11px] font-bold">不明</span>
+              class="py-1.5 px-0.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 transition flex flex-col items-center justify-center gap-0.5 min-h-[56px] h-full ${modeRingClass}">
+              <span class="text-xl sm:text-2xl font-black leading-none">？</span>
+              <span class="text-[10px] font-bold">不明</span>
             </button>
           </div>
         `;
