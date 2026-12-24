@@ -1299,12 +1299,7 @@
         `).join('');
     }
 
-    function setQuarter(q) {
-      state.currentQuarter = q;
-      state.inputMode = { type: 'score2', value: 2 };
-      saveToLocalStorage();
-      renderGameTab();
-    }
+    function setQuarter(q) { state.currentQuarter = q; state.inputMode = { type: 'score2', value: 2 }; saveToLocalStorage(); renderGameTab(); }
     function setInputMode(type, value) { state.inputMode = (state.inputMode.type === type && state.inputMode.value === value) ? { type: 'score2', value: 2 } : { type, value }; renderGameTab(); }
     function resetInputMode(shouldRender = true) { state.inputMode = { type: 'score2', value: 2 }; if (shouldRender) renderGameTab(); }
 
@@ -1320,84 +1315,25 @@
       resetInputMode(false); saveToLocalStorage(); renderGameTab();
     }
 
-    function openLineupModal(side) {
-      activeLineupModalSide = side;
-      renderLineupModal();
-      document.getElementById('lineup-modal').classList.remove('hidden');
-    }
-    function closeLineupModal() {
-      document.getElementById('lineup-modal').classList.add('hidden');
-      renderGameTab();
-      renderScoresheetTab();
-    }
+    function openLineupModal(side) { activeLineupModalSide = side; renderLineupModal(); document.getElementById('lineup-modal').classList.remove('hidden'); }
+    function closeLineupModal() { document.getElementById('lineup-modal').classList.add('hidden'); renderGameTab(); }
     function toggleCourtPlayerInModal(number) {
-      const side = activeLineupModalSide, q = state.currentQuarter;
-      if (!state.onCourt[side][q]) state.onCourt[side][q] = [];
-      if (!state.participation[side][q]) state.participation[side][q] = {};
-      const arr = state.onCourt[side][q];
-      const numStr = String(number);
-      const idx = arr.indexOf(numStr);
-      if (idx >= 0) {
-        arr.splice(idx, 1);
-      } else if (arr.length < 5) {
-        arr.push(numStr);
-        state.participation[side][q][numStr] = state.participation[side][q][numStr] || 'start';
-      } else {
-        showToast('コート上は最大5人までです', 'error');
-      }
-      saveToLocalStorage();
-      renderLineupModal();
+      const side = activeLineupModalSide, q = state.currentQuarter, arr = state.onCourt[side][q];
+      const idx = arr.indexOf(number);
+      if (idx >= 0) arr.splice(idx, 1);
+      else if (arr.length < 5) { arr.push(number); state.participation[side][q][number] = state.participation[side][q][number] || 'start'; }
+      saveToLocalStorage(); renderLineupModal();
     }
-    function copyPrevQuarterLineup() {
-      const side = activeLineupModalSide, q = state.currentQuarter;
-      if (q > 1) {
-        const prev = (state.onCourt[side][q - 1] || []).map(String);
-        state.onCourt[side][q] = [...prev];
-        if (!state.participation[side][q]) state.participation[side][q] = {};
-        prev.forEach(num => {
-          state.participation[side][q][num] = state.participation[side][q][num] || 'start';
-        });
-        saveToLocalStorage();
-        renderLineupModal();
-        showToast(`${q - 1}Qと同じ5人をコピーしました`, 'success');
-      }
-    }
-    function clearCurrentCourtLineup() {
-      const side = activeLineupModalSide, q = state.currentQuarter;
-      state.onCourt[side][q] = [];
-      state.participation[side][q] = {};
-      saveToLocalStorage();
-      renderLineupModal();
-    }
-    function setParticipationStatus(number, status, event) {
-      if (event) event.stopPropagation();
-      const side = activeLineupModalSide, q = state.currentQuarter;
-      if (!state.participation[side][q]) state.participation[side][q] = {};
-      if (status === 'none') delete state.participation[side][q][number];
-      else state.participation[side][q][number] = status;
-      saveToLocalStorage();
-      renderLineupModal();
-      renderScoresheetTab();
-    }
+    function copyPrevQuarterLineup() { const side = activeLineupModalSide, q = state.currentQuarter; if (q > 1) { state.onCourt[side][q] = [...state.onCourt[side][q - 1]]; saveToLocalStorage(); renderLineupModal(); } }
+    function clearCurrentCourtLineup() { const side = activeLineupModalSide, q = state.currentQuarter; state.onCourt[side][q] = []; state.participation[side][q] = {}; saveToLocalStorage(); renderLineupModal(); }
+    function setParticipationStatus(number, status, event) { if (event) event.stopPropagation(); const side = activeLineupModalSide, q = state.currentQuarter; if (status === 'none') delete state.participation[side][q][number]; else state.participation[side][q][number] = status; saveToLocalStorage(); renderLineupModal(); renderScoresheetTab(); }
     function renderLineupModal() {
-      const side = activeLineupModalSide, q = state.currentQuarter, team = getTeamBySide(side);
-      const courtArr = (state.onCourt[side][q] || []).map(String);
-      const qLabel = q === 5 ? 'OT' : `${q}Q`;
-      const subtitleEl = document.getElementById('lm-subtitle');
-      if (subtitleEl) subtitleEl.textContent = `${qLabel} 出場メンバー設定`;
-      const copyBtn = document.getElementById('lm-copy-prev-btn');
-      if (copyBtn) {
-        copyBtn.disabled = q <= 1;
-        copyBtn.classList.toggle('opacity-40', q <= 1);
-      }
+      const side = activeLineupModalSide, q = state.currentQuarter, team = getTeamBySide(side), courtArr = state.onCourt[side][q];
       document.getElementById('lm-title').textContent = `${side === 'white' ? '白' : '青'}：${team.name || 'チーム'}（${courtArr.length} / 5人選択中）`;
       document.getElementById('lm-player-grid').innerHTML = team.players.filter(p => p.active !== false).map(p => {
-        const effNum = String(getEffectiveNumber(p, isHanashiSide(side) ? 'hanashi' : 'opponent'));
+        const effNum = getEffectiveNumber(p, isHanashiSide(side) ? 'hanashi' : 'opponent');
         const isOn = courtArr.includes(effNum);
-        return `<button onclick="toggleCourtPlayerInModal('${effNum}')" class="p-2 rounded-xl border-2 text-left transition ${isOn ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'}">
-          <div class="font-black text-sm">#${effNum}</div>
-          <div class="text-xs font-bold truncate">${p.name}</div>
-        </button>`;
+        return `<button onclick="toggleCourtPlayerInModal('${effNum}')" class="p-2 rounded-xl border-2 text-left ${isOn ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}">#${effNum} ${p.name}</button>`;
       }).join('');
     }
 
@@ -1405,13 +1341,150 @@
     function closeTimeoutModal() { document.getElementById('timeout-modal').classList.add('hidden'); }
     function confirmTimeout(minuteLabel) { state.events.push({ id: Date.now() + Math.random(), type: 'timeout', side: activeTimeoutModalSide, quarter: state.currentQuarter, minuteLabel }); closeTimeoutModal(); saveToLocalStorage(); renderGameTab(); }
 
-    function openHistoryModal() { renderHistoryModalList(); document.getElementById('history-modal').classList.remove('hidden'); }
-    function closeHistoryModal() { document.getElementById('history-modal').classList.add('hidden'); }
-    function deleteSingleEvent(id) { state.events = state.events.filter(e => e.id !== id); saveToLocalStorage(); renderHistoryModalList(); renderGameTab(); }
+    function openHistoryModal() {
+      renderHistoryModalList();
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    function deleteSingleEvent(id) {
+      state.events = state.events.filter(e => String(e.id) !== String(id));
+      saveToLocalStorage();
+      renderHistoryModalList();
+      renderGameTab();
+      renderScoresheetTab();
+      showToast('記録を削除しました', 'info');
+    }
+
+    function updateEventPlayer(id, newNumber) {
+      const ev = state.events.find(e => String(e.id) === String(id));
+      if (!ev) return;
+      const side = ev.side;
+      const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
+      const team = getTeamBySide(side);
+
+      if (newNumber === '?') {
+        ev.number = '?';
+        ev.playerName = '不明';
+      } else {
+        const player = team.players.find(p => String(getEffectiveNumber(p, targetKey)) === String(newNumber));
+        ev.number = String(newNumber);
+        ev.playerName = player ? player.name : '未登録';
+      }
+
+      saveToLocalStorage();
+      renderHistoryModalList();
+      renderGameTab();
+      renderScoresheetTab();
+      showToast(`背番号を #${ev.number} ${ev.playerName} に修正しました`, 'success');
+    }
+
+    function updateEventQuarter(id, newQuarter) {
+      const ev = state.events.find(e => String(e.id) === String(id));
+      if (!ev) return;
+      ev.quarter = Number(newQuarter);
+      saveToLocalStorage();
+      renderHistoryModalList();
+      renderGameTab();
+      renderScoresheetTab();
+      showToast(`Qを ${ev.quarter === 5 ? 'OT' : ev.quarter + 'Q'} に修正しました`, 'success');
+    }
+
+    function updateEventScorePoints(id, newPoints) {
+      const ev = state.events.find(e => String(e.id) === String(id));
+      if (!ev || ev.type !== 'score') return;
+      ev.points = Number(newPoints);
+      saveToLocalStorage();
+      renderHistoryModalList();
+      renderGameTab();
+      renderScoresheetTab();
+      showToast(`得点を +${ev.points}点 に修正しました`, 'success');
+    }
+
     function renderHistoryModalList() {
-      document.getElementById('history-modal-list').innerHTML = state.events.length === 0
-        ? `<p class="text-slate-400 text-center py-6">まだ記録がありません</p>`
-        : [...state.events].reverse().map(ev => `<div class="flex justify-between px-3 py-2 bg-slate-50 rounded-xl border"><span>${ev.quarter}Q #${ev.number} ${ev.type}</span><button onclick="deleteSingleEvent(${ev.id})" class="text-red-600 font-bold">削除</button></div>`).join('');
+      const listEl = document.getElementById('history-modal-list');
+      if (!listEl) return;
+
+      if (state.events.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-center py-6">まだ記録がありません</p>`;
+        return;
+      }
+
+      listEl.innerHTML = [...state.events].reverse().map(ev => {
+        const qColor = (ev.quarter === 1 || ev.quarter === 3) ? 'text-red-600' : 'text-slate-900';
+        const sideLabel = ev.side === 'white' ? '白' : '青';
+        const sideBadge = ev.side === 'white'
+          ? 'bg-white border border-slate-400 text-slate-800'
+          : 'bg-blue-600 text-white';
+
+        const qSelectHtml = `
+          <select onchange="updateEventQuarter('${ev.id}', this.value)"
+            class="px-1.5 py-0.5 text-[11px] font-black bg-white border border-slate-300 rounded-lg ${qColor}">
+            ${[1, 2, 3, 4, 5].map(qn => `<option value="${qn}" ${Number(ev.quarter) === qn ? 'selected' : ''}>${qn === 5 ? 'OT' : qn + 'Q'}</option>`).join('')}
+          </select>
+        `;
+
+        if (ev.type === 'timeout') {
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                ${qSelectHtml}
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${sideBadge}">${sideLabel}</span>
+                <span class="font-bold text-slate-700">⏱ タイムアウト（残り ${ev.minuteLabel || '○'}）</span>
+              </div>
+              <button onclick="deleteSingleEvent('${ev.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-lg shrink-0">削除</button>
+            </div>
+          `;
+        }
+
+        let actionControlHtml = '';
+        if (ev.type === 'score') {
+          actionControlHtml = `
+            <select onchange="updateEventScorePoints('${ev.id}', this.value)"
+              class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-lg">
+              <option value="2" ${ev.points === 2 ? 'selected' : ''}>+2点</option>
+              <option value="1" ${ev.points === 1 ? 'selected' : ''}>+1点 (FT)</option>
+            </select>
+          `;
+        } else if (ev.type === 'foul') {
+          actionControlHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">ファウル (${ev.foulType})</span>`;
+        } else if (ev.type === 'violation') {
+          actionControlHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">バイオ (${ev.violationType})</span>`;
+        }
+
+        const targetKey = isHanashiSide(ev.side) ? 'hanashi' : 'opponent';
+        const team = getTeamBySide(ev.side);
+        const optionsHtml = team.players
+          .filter(p => p.active !== false)
+          .map(p => {
+            const num = String(getEffectiveNumber(p, targetKey));
+            const selected = String(ev.number) === num ? 'selected' : '';
+            return `<option value="${num}" ${selected}>#${num} ${p.name}</option>`;
+          }).join('') + `<option value="?" ${ev.number === '?' ? 'selected' : ''}>#? 不明</option>`;
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="flex flex-col gap-1 flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${qSelectHtml}
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${sideBadge}">${sideLabel}</span>
+                ${actionControlHtml}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] text-slate-500 font-bold shrink-0">選手:</span>
+                <select onchange="updateEventPlayer('${ev.id}', this.value)"
+                  class="flex-1 min-w-0 px-2 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-orange-500">
+                  ${optionsHtml}
+                </select>
+              </div>
+            </div>
+            <button onclick="deleteSingleEvent('${ev.id}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-lg shrink-0">削除</button>
+          </div>
+        `;
+      }).join('');
     }
     function undoLastAction() { if (state.events.length) { state.events.pop(); saveToLocalStorage(); renderGameTab(); } }
     function confirmClearGame() { openConfirmModal('試合データのリセット', 'すべて消去しますか？', () => { state.events = []; saveToLocalStorage(); renderAll(); }); }
@@ -1430,86 +1503,21 @@
 
     function renderGameTab() {
       const whiteTeam = getTeamBySide('white'), blueTeam = getTeamBySide('blue'), scores = calculateScores(), q = state.currentQuarter;
-
-      // 1. Qボタン（1Q〜OT）のアクティブ見た目更新
-      [1, 2, 3, 4, 5].forEach(qn => {
-        const btn = document.getElementById(`q-btn-${qn}`);
-        if (!btn) return;
-        const isActive = (qn === q);
-        if (isActive) {
-          const activeBg = (qn === 1 || qn === 3) ? 'bg-red-600 text-white shadow' : 'bg-white text-slate-900 shadow';
-          btn.className = `flex-1 py-1.5 rounded-lg text-xs font-black transition ${activeBg}`;
-        } else {
-          btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-black transition text-slate-300 hover:text-white';
-        }
-      });
-
-      // 2. スコアボード・ミニ表示・ペン色インジケーター更新
       document.getElementById('sb-white-name').textContent = whiteTeam.name || '白チーム';
       document.getElementById('sb-blue-name').textContent = blueTeam.name || '青チーム';
       document.getElementById('sb-white-score').textContent = scores.white.total;
       document.getElementById('sb-blue-score').textContent = scores.blue.total;
-      const whiteTfEl = document.getElementById('sb-white-tf');
-      const blueTfEl = document.getElementById('sb-blue-tf');
-      if (whiteTfEl) whiteTfEl.textContent = scores.white.tf[q] || 0;
-      if (blueTfEl) blueTfEl.textContent = scores.blue.tf[q] || 0;
-
-      const qLabel = q === 5 ? 'OT' : `${q}Q`;
-      const qMini = document.getElementById('sb-q-mini');
-      if (qMini) {
-        qMini.innerHTML = `<span>${qLabel}</span><span>${scores.white.q[q]}-${scores.blue.q[q]}</span>`;
-      }
-      const inkEl = document.getElementById('current-q-ink-indicator');
-      if (inkEl) {
-        const isRed = (q === 1 || q === 3);
-        inkEl.textContent = `${qLabel}：${isRed ? '赤ペン' : '黒ペン'}`;
-        inkEl.className = isRed
-          ? 'text-[10px] font-black px-2 py-1 rounded bg-red-100 text-red-700 shrink-0'
-          : 'text-[10px] font-black px-2 py-1 rounded bg-slate-200 text-slate-800 shrink-0';
-      }
-
-      // 3. 入力モードバナー・キャンセルボタン・アクションボタンの見た目更新
-      const mode = state.inputMode;
-      const banner = document.getElementById('input-mode-banner');
-      const cancelBtn = document.getElementById('cancel-mode-btn');
-      if (banner && cancelBtn) {
-        if (mode.type === 'score2') {
-          banner.innerHTML = '<span>🏀 通常モード：背番号タップで即【+2点】</span>';
-          banner.className = 'flex items-center gap-1.5 text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex-1';
-          cancelBtn.classList.add('hidden');
-        } else if (mode.type === 'ft') {
-          banner.innerHTML = '<span>🎯 FTモード：得点した背番号をタップ【+1点】</span>';
-          banner.className = 'flex items-center gap-1.5 text-xs font-black text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-300 flex-1';
-          cancelBtn.classList.remove('hidden');
-        } else if (mode.type === 'foul') {
-          banner.innerHTML = `<span>⚠️ ファウル【${mode.value}】モード：背番号をタップ</span>`;
-          banner.className = 'flex items-center gap-1.5 text-xs font-black text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-300 flex-1';
-          cancelBtn.classList.remove('hidden');
-        } else if (mode.type === 'violation') {
-          banner.innerHTML = `<span>🚨 バイオ【${mode.value}】モード：葉梨の背番号をタップ</span>`;
-          banner.className = 'flex items-center gap-1.5 text-xs font-black text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-300 flex-1';
-          cancelBtn.classList.remove('hidden');
-        }
-      }
-
-      // 4. 両チームのタイトル・人数バッジ・コート上メンバー更新
       ['white', 'blue'].forEach(side => {
         const team = side === 'white' ? whiteTeam : blueTeam;
-        const activeNums = (state.onCourt[side][q] || []).map(String);
+        const activeNums = state.onCourt[side][q];
         const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
-        const activePlayers = activeNums.map(num => team.players.find(p => String(getEffectiveNumber(p, targetKey)) === num)).filter(Boolean);
-
-        const titleEl = document.getElementById(`court-${side}-title`);
-        if (titleEl) titleEl.textContent = `${side === 'white' ? '白' : '青'}：${team.name || 'チーム'}`;
-        const badgeEl = document.getElementById(`court-${side}-badge`);
-        if (badgeEl) badgeEl.textContent = `${activePlayers.length}/5人`;
-
+        const activePlayers = activeNums.map(num => team.players.find(p => getEffectiveNumber(p, targetKey) === num)).filter(Boolean);
         document.getElementById(`court-${side}-players`).innerHTML = activePlayers.length === 0
-          ? `<button onclick="openLineupModal('${side}')" class="flex-1 py-4 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold hover:bg-slate-50 transition">＋ ${qLabel}の出場5人を選ぶ</button>`
+          ? `<button onclick="openLineupModal('${side}')" class="flex-1 py-4 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold">＋ ${q}Qの出場5人を選ぶ</button>`
           : `<div class="grid grid-cols-6 gap-1.5 flex-1">${activePlayers.map(p => {
-              const dNum = String(getEffectiveNumber(p, targetKey));
-              return `<button onclick="handlePlayerTap('${side}', '${dNum}', '${p.name.replace(/'/g, "\\'")}')" class="py-2 rounded-xl border-2 bg-white font-black active:scale-95 transition shadow-xs">#${dNum}<br><span class="text-[10px]">${p.name}</span></button>`;
-            }).join('')}<button onclick="handlePlayerTap('${side}', '?', '不明')" class="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 font-black active:scale-95 transition">？</button></div>`;
+              const dNum = getEffectiveNumber(p, targetKey);
+              return `<button onclick="handlePlayerTap('${side}', '${dNum}', '${p.name.replace(/'/g, "\\'")}')" class="py-2 rounded-xl border-2 bg-white font-black">#${dNum}<br><span class="text-[10px]">${p.name}</span></button>`;
+            }).join('')}<button onclick="handlePlayerTap('${side}', '?', '不明')" class="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 font-black">？</button></div>`;
       });
     }
 
@@ -2077,39 +2085,11 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
         `;
       }
     }
-    function buildScoresheetFilename() {
-      const sanitize = (str) => String(str || '')
-        .trim()
-        .replace(/[\\/:*?"<>|]/g, '_')
-        .replace(/\s+/g, '_');
-
-      const rawDate = (state.meta?.date || new Date().toISOString().split('T')[0]).trim();
-      const dateStr = rawDate.replace(/-/g, '') || '日付未設定';
-
-      const oppName = sanitize(state.opponent?.name || '');
-      const whiteName = sanitize(getTeamBySide('white')?.name || '');
-      const blueName = sanitize(getTeamBySide('blue')?.name || '');
-      const opponentLabel = oppName || (state.hanashiColor === 'white' ? blueName : whiteName) || '対戦相手未設定';
-
-      return `${dateStr}_vs_${opponentLabel}_スコアシート`;
-    }
-
     function printScoresheetWithTitle() {
       const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
-      const originalTitle = document.title;
-      const filename = buildScoresheetFilename();
-      document.title = filename;
       document.documentElement.classList.toggle('print-single-page', !includePage2);
       document.body.classList.toggle('print-single-page', !includePage2);
-      const restoreTitle = () => {
-        document.title = originalTitle;
-        window.removeEventListener('afterprint', restoreTitle);
-      };
-      window.addEventListener('afterprint', restoreTitle);
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => { document.title = originalTitle; }, 1500);
-      }, 50);
+      setTimeout(() => { window.print(); }, 50);
     }
 
     function renderAll() { renderSetupTab(); renderGameTab(); renderScoresheetTab(); }
