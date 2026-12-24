@@ -1385,17 +1385,328 @@
     }
 
     function renderScoresheetTab() {
-      const whiteTeam = getTeamBySide('white'), blueTeam = getTeamBySide('blue'), scores = calculateScores();
+      const whiteTeam = getTeamBySide('white');
+      const blueTeam = getTeamBySide('blue');
+      const scores = calculateScores();
+
       let dateParts = { y: '2026', m: '', d: '' };
-      if (state.meta.date) { const sp = state.meta.date.split('-'); if (sp.length === 3) dateParts = { y: sp[0], m: Number(sp[1]), d: Number(sp[2]) }; }
+      if (state.meta.date) {
+        const sp = state.meta.date.split('-');
+        if (sp.length === 3) {
+          dateParts = { y: sp[0], m: Number(sp[1]), d: Number(sp[2]) };
+        }
+      }
+
+      const runningMap = { white: {}, blue: {} };
+      ['white', 'blue'].forEach(side => {
+        let cumScore = 0;
+        const sideScoreEvents = state.events.filter(e => e.type === 'score' && e.side === side);
+        sideScoreEvents.forEach((ev, idx) => {
+          cumScore += ev.points;
+          if (cumScore <= 120) {
+            const nextEv = sideScoreEvents[idx + 1];
+            const isQEnd = !nextEv || nextEv.quarter !== ev.quarter;
+            runningMap[side][cumScore] = {
+              quarter: ev.quarter,
+              number: ev.number,
+              isFT: ev.points === 1,
+              isQEnd
+            };
+          }
+        });
+      });
+
+      const buildRosterTableHTML = (side, team, colorLabel) => {
+        const tos = [1, 2, 3, 4, 5].map(q => {
+          const toEvs = state.events.filter(e => e.type === 'timeout' && e.side === side && e.quarter === q);
+          if (toEvs.length === 0) return '';
+          const colorCls = (q === 1 || q === 3) ? 'text-q-red' : 'text-q-black';
+          return `<span class="${colorCls} font-bold">${toEvs.map(e => e.minuteLabel || '○').join(',')}</span>`;
+        });
+
+        const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
+        const benchPlayers = team.players
+          .filter(p => p.active !== false)
+          .sort((a, b) => {
+            const gA = Number(a.grade) || 0;
+            const gB = Number(b.grade) || 0;
+            if (gA !== gB) return gB - gA;
+            return Number(getEffectiveNumber(a, targetKey)) - Number(getEffectiveNumber(b, targetKey));
+          });
+
+        let rowsHTML = '';
+        for (let i = 0; i < 22; i++) {
+          const p = benchPlayers[i];
+          const rowNo = i + 1;
+          if (!p) {
+            rowsHTML += `
+              <tr>
+                <td>${rowNo}</td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td>
+              </tr>
+            `;
+            continue;
+          }
+
+          const sheetNum = getEffectiveNumber(p, targetKey);
+          const qCells = [1, 2, 3, 4].map(qn => {
+            const pType = state.participation?.[side]?.[qn]?.[sheetNum];
+            if (!pType) return `<td></td>`;
+            const isRed = (qn === 1 || qn === 3);
+            let cls = '';
+            if (pType === 'start') cls = isRed ? 'slash-start-red' : 'slash-start-black';
+            else if (pType === 'sub') cls = isRed ? 'slash-sub-red' : 'slash-sub-black';
+            else cls = isRed ? 'slash-cross-red' : 'slash-cross-black';
+            return `<td class="${cls}"></td>`;
+          }).join('');
+
+          const pFouls = state.events.filter(e => e.type === 'foul' && e.side === side && e.number === sheetNum);
+          const fCells = [0, 1, 2, 3, 4].map(fIdx => {
+            const f = pFouls[fIdx];
+            if (!f) return `<td></td>`;
+            if (f.quarter === 1) return `<td><span class="foul-box-1q">${f.foulType}</span></td>`;
+            if (f.quarter === 2) return `<td><span class="foul-box-2q">${f.foulType}</span></td>`;
+            const cCls = (f.quarter === 3) ? 'text-q-red' : 'text-q-black';
+            return `<td class="${cCls} font-bold">${f.foulType}</td>`;
+          }).join('');
+
+          rowsHTML += `
+            <tr>
+              <td>${rowNo}</td>
+              <td>${p.grade || ''}</td>
+              <td class="text-left pl-1 font-medium truncate max-w-[110px]">${p.name}</td>
+              <td class="font-bold">${sheetNum}</td>
+              ${qCells}
+              ${fCells}
+            </tr>
+          `;
+        }
+
+        const borderColorCls = side === 'white' ? 'border-slate-900' : 'border-red-700';
+
+        return `
+          <div class="border-2 ${borderColorCls} p-1 bg-white">
+            <div class="flex items-center justify-between mb-0.5">
+              <div class="flex items-baseline gap-1.5 pl-1">
+                <span class="text-[8.5px] font-bold">チーム:</span>
+                <span class="text-sm font-black tracking-wide">${team.name || ''}</span>
+                <span class="text-[10px] font-bold">（ ${colorLabel} ）</span>
+              </div>
+              <table class="border-collapse border border-slate-900 text-center" style="width: 105px;">
+                <tr><th colspan="5" class="border border-slate-900 text-[7.5px] bg-slate-100 py-0">タイムアウト</th></tr>
+                <tr>
+                  <th class="border border-slate-900 text-[7.5px] w-1/5">①</th>
+                  <th class="border border-slate-900 text-[7.5px] w-1/5">②</th>
+                  <th class="border border-slate-900 text-[7.5px] w-1/5">③</th>
+                  <th class="border border-slate-900 text-[7.5px] w-1/5">④</th>
+                  <th class="border border-slate-900 text-[7.5px] w-1/5">OT</th>
+                </tr>
+                <tr style="height: 14px;">
+                  <td class="border border-slate-900 text-[8.5px]">${tos[0]}</td>
+                  <td class="border border-slate-900 text-[8.5px]">${tos[1]}</td>
+                  <td class="border border-slate-900 text-[8.5px]">${tos[2]}</td>
+                  <td class="border border-slate-900 text-[8.5px]">${tos[3]}</td>
+                  <td class="border border-slate-900 text-[8.5px]">${tos[4]}</td>
+                </tr>
+              </table>
+            </div>
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width: 16px;">No.</th>
+                  <th rowspan="2" style="width: 20px;">学年</th>
+                  <th rowspan="2" style="width: 110px;">選手氏名</th>
+                  <th rowspan="2" style="width: 20px;">No.</th>
+                  <th colspan="4">出場時限</th>
+                  <th colspan="5">ファウル</th>
+                </tr>
+                <tr>
+                  <th style="width: 14px;">①</th>
+                  <th style="width: 14px;">②</th>
+                  <th style="width: 14px;">③</th>
+                  <th style="width: 14px;">④</th>
+                  <th style="width: 16px;">1</th>
+                  <th style="width: 16px;">2</th>
+                  <th style="width: 16px;">3</th>
+                  <th style="width: 16px;">4</th>
+                  <th style="width: 16px;">5</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHTML}
+                <tr>
+                  <td colspan="2" class="font-bold text-left pl-1 text-[8px]">コーチ：</td>
+                  <td colspan="2" class="text-left pl-1 font-medium text-[8px]">${team.coach || ''}</td>
+                  <td colspan="4" class="bg-slate-100"></td>
+                  <td></td><td></td><td></td><td></td><td></td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="font-bold text-left pl-1 text-[8px]">A.コーチ：</td>
+                  <td colspan="2" class="text-left pl-1 font-medium truncate max-w-[120px] text-[8px]">${team.acoach || ''}</td>
+                  <td colspan="4" class="bg-slate-100"></td>
+                  <td></td><td></td><td></td><td></td><td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      const buildTeamFoulHTML = (side) => {
+        const tf = scores[side].tf;
+        const makeBox = (q1, q2) => {
+          let rows = '';
+          for (let n = 1; n <= 4; n++) {
+            const c1 = tf[q1] >= n ? 'tf-cross-red' : '';
+            const c2 = tf[q2] >= n ? 'tf-cross-black' : '';
+            rows += `
+              <tr style="height: 15px;">
+                <td class="border border-slate-900 w-1/2 ${c1}">${tf[q1] >= n ? '×' : n}</td>
+                <td class="border border-slate-900 w-1/2 ${c2}">${tf[q2] >= n ? '×' : n}</td>
+              </tr>
+            `;
+          }
+          return `
+            <table class="border-collapse border border-slate-900 text-center w-full text-[8.5px] bg-white">
+              <tr>
+                <th class="border border-slate-900 bg-slate-100 py-0">${q1}Q</th>
+                <th class="border border-slate-900 bg-slate-100 py-0">${q2}Q</th>
+              </tr>
+              ${rows}
+            </table>
+          `;
+        };
+        return `
+          <div class="flex flex-col justify-between h-full py-1">
+            <div><div class="text-[7.5px] font-bold text-center leading-tight mb-0.5">チーム<br>ファウル</div>${makeBox(1, 2)}</div>
+            <div class="mt-2">${makeBox(3, 4)}</div>
+          </div>
+        `;
+      };
+
+      const buildRunningScoreColumns = () => {
+        const ranges = [
+          { start: 1, end: 40 },
+          { start: 41, end: 80 },
+          { start: 81, end: 120 }
+        ];
+        return ranges.map(range => {
+          let rows = '';
+          for (let num = range.start; num <= range.end; num++) {
+            const wRec = runningMap.white[num];
+            const bRec = runningMap.blue[num];
+            let aPlayerCell = '', aNumCell = `${num}`, aNumClass = '';
+            if (wRec) {
+              const isRed = (wRec.quarter === 1 || wRec.quarter === 3);
+              aPlayerCell = `<span class="${isRed ? 'text-q-red' : 'text-q-black'} font-bold">${wRec.number}</span>`;
+              if (wRec.isQEnd) { aNumCell = `<span class="${isRed ? 'rs-circle-red' : 'rs-circle-black'}">${num}</span>`; aNumClass = 'rs-q-end-border'; }
+              else if (wRec.isFT) { aNumClass = isRed ? 'rs-ft-dot-red' : 'rs-ft-dot-black'; }
+              else { aNumClass = isRed ? 'rs-slash-red' : 'rs-slash-black'; }
+            }
+            let bPlayerCell = '', bNumCell = `${num}`, bNumClass = '';
+            if (bRec) {
+              const isRed = (bRec.quarter === 1 || bRec.quarter === 3);
+              bPlayerCell = `<span class="${isRed ? 'text-q-red' : 'text-q-black'} font-bold">${bRec.number}</span>`;
+              if (bRec.isQEnd) { bNumCell = `<span class="${isRed ? 'rs-circle-red' : 'rs-circle-black'}">${num}</span>`; bNumClass = 'rs-q-end-border'; }
+              else if (bRec.isFT) { bNumClass = isRed ? 'rs-ft-dot-red' : 'rs-ft-dot-black'; }
+              else { bNumClass = isRed ? 'rs-slash-red' : 'rs-slash-black'; }
+            }
+            rows += `
+              <tr>
+                <td style="width: 22%;">${aPlayerCell}</td>
+                <td style="width: 28%;" class="${aNumClass}">${aNumCell}</td>
+                <td style="width: 28%;" class="${bNumClass}">${bNumCell}</td>
+                <td style="width: 22%;">${bPlayerCell}</td>
+              </tr>
+            `;
+          }
+          return `
+            <table class="rs-table">
+              <thead><tr><th colspan="2" class="bg-slate-100 text-[8px] py-0">A(白)</th><th colspan="2" class="bg-slate-100 text-[8px] py-0">B(青)</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }).join('');
+      };
 
       document.getElementById('scoresheet-render-area').innerHTML = `
-        <div class="flex items-end justify-between mb-1">
-          <div class="text-base font-black">MINI-BASKETBALL SCORESHEET</div>
-          <div class="text-xs font-bold">${whiteTeam.name || '白'} ${scores.white.total} - ${scores.blue.total} ${blueTeam.name || '青'}</div>
+        <div class="flex items-end justify-between mb-0.5">
+          <div>
+            <div class="text-base font-black tracking-wider leading-none">MINI-BASKETBALL SCORESHEET</div>
+            <div class="text-[8px] text-slate-600">Basketball Manual ver.230415 Digital Edition</div>
+          </div>
+          <div class="text-[8px] text-slate-500">1Q/3Q:赤 ／ 2Q/4Q/OT:黒</div>
         </div>
-        <div class="border-2 border-slate-900 p-4 flex-1 flex items-center justify-center text-slate-500 text-sm font-bold">
-          公式スコアシート（1ページ目）プレビュー
+        <div class="grid grid-cols-12 border-2 border-slate-900 mb-1 bg-white">
+          <div class="col-span-6 border-r-2 border-slate-900 flex flex-col">
+            <div class="flex items-center border-b border-slate-900 px-2 py-0.5">
+              <span class="text-[9px] font-bold w-12">大会名</span>
+              <span class="text-xs font-black flex-1 text-center truncate">${state.meta.tournament || ''}</span>
+            </div>
+            <div class="flex-1 p-1 flex items-center justify-between gap-1">
+              <div class="text-[8.5px] font-bold leading-tight">スコア</div>
+              <div class="flex flex-col items-center">
+                <span class="text-[8.5px] font-bold truncate max-w-[65px]">${whiteTeam.name || '白'}</span>
+                <div class="w-12 h-8 border-2 border-slate-900 flex items-center justify-center text-lg font-black">${scores.white.total}</div>
+              </div>
+              <div class="text-[9px] font-bold leading-snug px-1 border-x border-slate-300">
+                <div class="text-q-red flex justify-between gap-2"><span>${scores.white.q[1]}</span><span>-</span><span>${scores.blue.q[1]}</span></div>
+                <div class="text-q-black flex justify-between gap-2"><span>${scores.white.q[2]}</span><span>-</span><span>${scores.blue.q[2]}</span></div>
+                <div class="text-q-red flex justify-between gap-2"><span>${scores.white.q[3]}</span><span>-</span><span>${scores.blue.q[3]}</span></div>
+                <div class="text-q-black flex justify-between gap-2"><span>${scores.white.q[4]}</span><span>-</span><span>${scores.blue.q[4]}</span></div>
+                <div class="text-[7.5px] text-center text-slate-500">（延長 ${scores.white.q[5]}-${scores.blue.q[5]}）</div>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="text-[8.5px] font-bold truncate max-w-[65px]">${blueTeam.name || '青'}</span>
+                <div class="w-12 h-8 border-2 border-slate-900 flex items-center justify-center text-lg font-black">${scores.blue.total}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-6 flex flex-col text-[8.5px]">
+            <div class="grid grid-cols-12 border-b border-slate-900">
+              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">日付</div>
+              <div class="col-span-6 border-r border-slate-900 p-0.5 flex items-center justify-center font-bold">${dateParts.y}年 ${dateParts.m}月 ${dateParts.d}日</div>
+              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">時間</div>
+              <div class="col-span-2 p-0.5 flex items-center justify-center font-bold">${state.meta.time || '：'}</div>
+            </div>
+            <div class="grid grid-cols-12 border-b border-slate-900">
+              <div class="col-span-2 border-r border-slate-900 p-0.5 font-bold flex items-center justify-center">会場</div>
+              <div class="col-span-6 border-r border-slate-900 p-0.5 flex items-center justify-center font-bold truncate">${state.meta.venue || ''}</div>
+              <div class="col-span-2 border-r border-slate-900 p-0.5 text-[7.5px] flex items-center justify-center">Game</div>
+              <div class="col-span-2 p-0.5"></div>
+            </div>
+            <div class="grid grid-cols-2 border-b border-slate-900 flex-1">
+              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">クルーチーフ:</div>
+              <div class="p-0.5 text-[7.5px]">アンパイア:</div>
+            </div>
+            <div class="grid grid-cols-2 border-b border-slate-900 flex-1">
+              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">スコアラー:</div>
+              <div class="p-0.5 text-[7.5px]">タイマー:</div>
+            </div>
+            <div class="grid grid-cols-2 flex-1">
+              <div class="border-r border-slate-900 p-0.5 text-[7.5px]">A・スコアラー:</div>
+              <div class="p-0.5 text-[7.5px]">ショットクロック:</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-1.5 flex-1">
+          <div class="col-span-7 flex flex-col justify-between gap-1">
+            <div class="grid grid-cols-12 gap-1">
+              <div class="col-span-10">${buildRosterTableHTML('white', whiteTeam, '白')}</div>
+              <div class="col-span-2">${buildTeamFoulHTML('white')}</div>
+            </div>
+            <div class="grid grid-cols-12 gap-1">
+              <div class="col-span-10">${buildRosterTableHTML('blue', blueTeam, '青')}</div>
+              <div class="col-span-2">${buildTeamFoulHTML('blue')}</div>
+            </div>
+          </div>
+          <div class="col-span-5 border-2 border-slate-900 p-1 bg-white flex flex-col">
+            <div class="text-center font-bold text-[9px] pb-0.5 border-b border-slate-900 mb-0.5">
+              ランニング スコア <span class="tracking-wider">RUNNING SCORE</span>
+            </div>
+            <div class="grid grid-cols-3 gap-0.5 flex-1">${buildRunningScoreColumns()}</div>
+          </div>
         </div>
       `;
 
@@ -1408,8 +1719,8 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
         const oSide = hSide === 'white' ? 'blue' : 'white';
         const hColorLabel = hSide === 'white' ? '白' : '青';
         const oColorLabel = oSide === 'white' ? '白' : '青';
+        const oppLabel = blueTeam.name || state.opponent?.name || '相手';
 
-        // 1. Q別サマリー＆横棒バー（メイン）
         const qSummary = qList.map(qn => {
           const hPts = scores[hSide]?.q?.[qn] ?? state.events.filter(e => e.type === 'score' && e.side === hSide && e.quarter === qn).reduce((s, e) => s + e.points, 0);
           const oPts = scores[oSide]?.q?.[qn] ?? state.events.filter(e => e.type === 'score' && e.side === oSide && e.quarter === qn).reduce((s, e) => s + e.points, 0);
@@ -1432,7 +1743,7 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
             const tfAlert = st.hTf >= 4;
             const tfBadgeCls = st.hTf >= 5
               ? 'bg-red-600 text-white font-black px-1.5 py-0.5 rounded'
-              : (st.hTf >= 4 ? 'bg-amber-100 text-red-700 border border-red-400 font-black px-1.5 py-0.5 rounded' : 'text-amber-800 font-bold');
+              : (tfAlert ? 'bg-amber-100 text-red-700 border border-red-400 font-black px-1.5 py-0.5 rounded' : 'text-amber-800 font-bold');
 
             return `
               <div class="grid grid-cols-12 gap-2 items-center py-1.5 border-b border-slate-200 last:border-b-0 text-[10px]">
@@ -1478,7 +1789,7 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
               <div class="flex items-center justify-between mb-1.5">
                 <h3 class="text-xs font-black flex items-center gap-1.5">
                   <span class="w-2 h-3.5 bg-orange-500 rounded-sm inline-block"></span>
-                  1. Q別サマリー＆横棒バー（自チーム：${state.hanashi.name}［${hColorLabel}］ vs 相手：${blueTeam.name || opponent.name || '相手'}［${oColorLabel}］）
+                  1. Q別サマリー＆横棒バー（自チーム：${state.hanashi.name}［${hColorLabel}］ vs 相手：${oppLabel}［${oColorLabel}］）
                 </h3>
                 <span class="text-[10px] font-bold text-red-600">※TF 4以上で強調</span>
               </div>
@@ -1493,7 +1804,6 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
           `;
         };
 
-        // 2. バイオレーション種類別マトリクス（1Q, 2Q, 3Q, 4Q, OT, 計）
         const buildViolationMatrixHTML = () => {
           const vEvs = state.events.filter(e => e.type === 'violation' && e.side === hSide);
           const matrixRows = vTypes.map(vt => {
@@ -1549,7 +1859,6 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
           `;
         };
 
-        // 3. 選手別コンパクト集計（出場Q数／得点／ファウル／バイオレーション）
         const buildPlayerSummaryHTML = () => {
           const roster = state.hanashi.players.filter(p => p.active !== false);
           const playerMap = new Map();
@@ -1562,25 +1871,19 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
           qList.forEach(qn => {
             const part = state.participation?.[hSide]?.[qn] || {};
             Object.keys(part).forEach(num => {
-              if (!playerMap.has(num)) {
-                playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
-              }
+              if (!playerMap.has(num)) playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
               playerMap.get(num).qPlayed.add(qn);
             });
             const court = state.onCourt?.[hSide]?.[qn] || [];
             court.forEach(num => {
-              if (!playerMap.has(num)) {
-                playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
-              }
+              if (!playerMap.has(num)) playerMap.set(num, { number: num, name: '未登録', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
               playerMap.get(num).qPlayed.add(qn);
             });
           });
 
           state.events.filter(e => e.side === hSide).forEach(ev => {
             const num = String(ev.number || '');
-            if (!playerMap.has(num)) {
-              playerMap.set(num, { number: num, name: ev.playerName || '不明', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
-            }
+            if (!playerMap.has(num)) playerMap.set(num, { number: num, name: ev.playerName || '不明', qPlayed: new Set(), pts: 0, fouls: 0, viols: 0 });
             const entry = playerMap.get(num);
             if (ev.playerName && entry.name === '未登録') entry.name = ev.playerName;
             if (ev.type === 'score') { entry.pts += ev.points || 0; entry.qPlayed.add(ev.quarter); }
@@ -1593,7 +1896,7 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
             .sort((a, b) => (Number(a.number) || 999) - (Number(b.number) || 999));
 
           const bodyHtml = rows.length === 0
-            ? `<tr><td colspan="5" class="border border-slate-300 px-2 py-2 text-center text-slate-400">出場・記録データなし</td></tr>`
+            ? `<tr><td colspan="6" class="border border-slate-300 px-2 py-2 text-center text-slate-400">出場・記録データなし</td></tr>`
             : rows.map(r => `
                 <tr>
                   <td class="border border-slate-300 px-2 py-0.5 font-black text-center">#${r.number}</td>
@@ -1645,7 +1948,6 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
         `;
       }
     }
-
     function printScoresheetWithTitle() {
       const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
       document.documentElement.classList.toggle('print-single-page', !includePage2);
