@@ -1503,20 +1503,89 @@
 
     function renderGameTab() {
       const whiteTeam = getTeamBySide('white'), blueTeam = getTeamBySide('blue'), scores = calculateScores(), q = state.currentQuarter;
+      const qLabel = q === 5 ? 'OT' : `${q}Q`;
+      const isRedInk = (q === 1 || q === 3);
+
+      // Qボタンの選択状態を更新（1Q/3Qは赤、2Q/4Q/OTはオレンジ系で明示）
+      [1, 2, 3, 4, 5].forEach(qn => {
+        const btn = document.getElementById(`q-btn-${qn}`);
+        if (!btn) return;
+        if (qn === q) {
+          btn.className = (qn === 1 || qn === 3)
+            ? 'flex-1 py-1.5 rounded-lg text-xs font-black transition bg-red-600 text-white shadow'
+            : 'flex-1 py-1.5 rounded-lg text-xs font-black transition bg-orange-500 text-white shadow';
+        } else {
+          btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-black transition text-slate-300 hover:text-white';
+        }
+      });
+
+      // インク表示・ミニスコア・TF・チーム名
+      const inkEl = document.getElementById('current-q-ink-indicator');
+      if (inkEl) {
+        inkEl.textContent = `${qLabel}：${isRedInk ? '赤ペン' : '黒ペン'}`;
+        inkEl.className = isRedInk
+          ? 'text-[10px] font-black px-2 py-1 rounded bg-red-100 text-red-700 shrink-0'
+          : 'text-[10px] font-black px-2 py-1 rounded bg-slate-200 text-slate-800 shrink-0';
+      }
+
+      const miniEl = document.getElementById('sb-q-mini');
+      if (miniEl) {
+        miniEl.innerHTML = `<span>${qLabel}</span><span>${scores.white.q[q]}-${scores.blue.q[q]}</span>`;
+      }
+
       document.getElementById('sb-white-name').textContent = whiteTeam.name || '白チーム';
       document.getElementById('sb-blue-name').textContent = blueTeam.name || '青チーム';
       document.getElementById('sb-white-score').textContent = scores.white.total;
       document.getElementById('sb-blue-score').textContent = scores.blue.total;
+      const wTfEl = document.getElementById('sb-white-tf');
+      const bTfEl = document.getElementById('sb-blue-tf');
+      if (wTfEl) wTfEl.textContent = scores.white.tf[q] ?? 0;
+      if (bTfEl) bTfEl.textContent = scores.blue.tf[q] ?? 0;
+
+      const lmSub = document.getElementById('lm-subtitle');
+      if (lmSub) lmSub.textContent = `${qLabel} 出場メンバー設定`;
+
+      // 入力モードバナー＆キャンセルボタン
+      const bannerEl = document.getElementById('input-mode-banner');
+      const cancelBtn = document.getElementById('cancel-mode-btn');
+      const mode = state.inputMode || { type: 'score2', value: 2 };
+      if (bannerEl && cancelBtn) {
+        if (mode.type === 'ft') {
+          bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-300 flex-1';
+          bannerEl.innerHTML = '<span>🎯 FTモード：背番号タップで【+1点】</span>';
+          cancelBtn.classList.remove('hidden');
+        } else if (mode.type === 'foul') {
+          bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-300 flex-1';
+          bannerEl.innerHTML = `<span>⚠️ ファウル入力中【${mode.value}】：背番号をタップ</span>`;
+          cancelBtn.classList.remove('hidden');
+        } else if (mode.type === 'violation') {
+          bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-300 flex-1';
+          bannerEl.innerHTML = `<span>🚫 バイオ入力中【${mode.value}】：自チーム背番号をタップ</span>`;
+          cancelBtn.classList.remove('hidden');
+        } else {
+          bannerEl.className = 'flex items-center gap-1.5 text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex-1';
+          bannerEl.innerHTML = '<span>🏀 通常モード：背番号タップで即【+2点】</span>';
+          cancelBtn.classList.add('hidden');
+        }
+      }
+
       ['white', 'blue'].forEach(side => {
         const team = side === 'white' ? whiteTeam : blueTeam;
+        const titleEl = document.getElementById(`court-${side}-title`);
+        if (titleEl) titleEl.textContent = `${side === 'white' ? '白' : '青'}：${team.name || (side === 'white' ? '白チーム' : '青チーム')}`;
+
+        if (!state.onCourt[side][q]) state.onCourt[side][q] = [];
         const activeNums = state.onCourt[side][q];
+        const badgeEl = document.getElementById(`court-${side}-badge`);
+        if (badgeEl) badgeEl.textContent = `${activeNums.length}/5人`;
+
         const targetKey = isHanashiSide(side) ? 'hanashi' : 'opponent';
         const activePlayers = activeNums.map(num => team.players.find(p => getEffectiveNumber(p, targetKey) === num)).filter(Boolean);
         document.getElementById(`court-${side}-players`).innerHTML = activePlayers.length === 0
-          ? `<button onclick="openLineupModal('${side}')" class="flex-1 py-4 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold">＋ ${q}Qの出場5人を選ぶ</button>`
+          ? `<button onclick="openLineupModal('${side}')" class="flex-1 py-4 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold">＋ ${qLabel}の出場5人を選ぶ</button>`
           : `<div class="grid grid-cols-6 gap-1.5 flex-1">${activePlayers.map(p => {
               const dNum = getEffectiveNumber(p, targetKey);
-              return `<button onclick="handlePlayerTap('${side}', '${dNum}', '${p.name.replace(/'/g, "\\'")}')" class="py-2 rounded-xl border-2 bg-white font-black">#${dNum}<br><span class="text-[10px]">${p.name}</span></button>`;
+              return `<button onclick="handlePlayerTap('${side}', '${dNum}', '${p.name.replace(/'/g, "\'")}')" class="py-2 rounded-xl border-2 bg-white font-black">#${dNum}<br><span class="text-[10px]">${p.name}</span></button>`;
             }).join('')}<button onclick="handlePlayerTap('${side}', '?', '不明')" class="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 font-black">？</button></div>`;
       });
     }
