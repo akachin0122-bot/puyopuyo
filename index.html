@@ -2158,7 +2158,16 @@ const page2El = document.getElementById('scoresheet-page2-render-area');
       const includePage2 = document.getElementById('toggle-print-page2')?.checked !== false;
       document.documentElement.classList.toggle('print-single-page', !includePage2);
       document.body.classList.toggle('print-single-page', !includePage2);
-      setTimeout(() => { window.print(); }, 50);
+
+      const originalTitle = document.title;
+      const dateStr = (state.meta.date || '').replace(/-/g, '');
+      const oppName = (state.opponent.name || '対戦相手').trim();
+      document.title = `${dateStr}_${oppName}`;
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => { document.title = originalTitle; }, 1000);
+      }, 50);
     }
 
     function renderAll() { renderSetupTab(); renderGameTab(); renderScoresheetTab(); }
